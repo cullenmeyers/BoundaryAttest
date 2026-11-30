@@ -30,6 +30,7 @@ BoundaryAttest Interop v0.2 receipt
 - SHA-256 over RFC 8785/JCS canonical grant bytes;
 - authority-check results;
 - revocation check method, timestamp, and result;
+- full execution attempt id + run generation;
 - SHA-256 over RFC 8785/JCS canonical input;
 - SHA-256 over RFC 8785/JCS canonical output when one is known; and
 - outcome: `succeeded`, `failed`, or `unknown`.
@@ -45,9 +46,17 @@ The example checks:
 3. changed canonical input fails;
 4. changed canonical output fails;
 5. a correctly signed receipt that embeds a grant token still fails semantic validation; and
-6. a timeout-style `outcome: unknown` succeeds without inventing an output claim.
+6. identical output bytes from attempt A cannot settle attempt B;
+7. a fresh observation for B may contain the same output bytes and still be accepted;
+8. one observation cannot settle two concurrent attempts;
+9. re-delivery for the same settled attempt remains idempotently valid;
+10. a same-identity resume with a different generation rejects stale evidence;
+11. a timeout-style `outcome: unknown` succeeds without inventing an output claim; and
+12. a later acknowledgment is a new signed claim bound to the same attempt and prior receipt digest, leaving the original timeout receipt unchanged.
 
 This intentionally separates cryptographic verification from profile semantics. A valid BoundaryAttest signature is necessary but not sufficient.
+
+The attempt-binding cases were derived from the pinned PCP OS regression cases in [KirtusJ/pcp-os#236](https://github.com/KirtusJ/pcp-os/issues/236#issuecomment-7267741843). Those cases show that a correct content hash and valid hash chain can still be associated with the wrong execution attempt.
 
 ## Run
 
