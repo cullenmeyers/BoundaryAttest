@@ -125,6 +125,16 @@ The discussion identified a separate unresolved problem: **document lifetime and
 
 This is negative evidence against positioning BoundaryAttest as a universal signed envelope, and positive evidence for profile-level assertion semantics that can ride either in BoundaryAttest's Interop envelope or in a native ecosystem's signed response format.
 
+## Pattern 16: PCP OS — identical bytes do not identify an execution attempt
+
+[PCP OS interoperability note in issue #236](https://github.com/KirtusJ/pcp-os/issues/236#issuecomment-7267741843) contributed two concrete negative cases to the BoundaryAttest executor fixture.
+
+The first shows that an old completion observation MUST NOT settle a later attempt merely because both attempts produced identical bytes. A fresh observation of those same bytes may settle the later attempt. Likewise, one single-attempt observation must not settle two concurrent attempts.
+
+The second documents a worker-ID collision where two distinct full IDs shared their first 200 characters. The writes were serialized and the hash chain remained valid, but clipping the identity before binding caused one worker's completion to settle another worker's task. The repair binds full session/worker identity before display clipping; a resumed same-identity worker still needs a generation discriminator or stronger upstream evidence.
+
+BoundaryAttest therefore treats content binding and execution binding as separate properties. The Grantex external-executor fixture now carries an exact `attempt_id` + `generation`, rejects cross-attempt settlement, permits idempotent re-delivery for the same attempt, and models a later acknowledgment as a separate linked claim rather than rewriting an earlier `outcome: unknown`.
+
 ## What these patterns have in common
 
 - A distinct actor has a distinct claim that must remain attributable; crossing a system or trust boundary alone is insufficient.
