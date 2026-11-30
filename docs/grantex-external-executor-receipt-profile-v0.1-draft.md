@@ -48,6 +48,10 @@ executor_assertion:
     id: ...
     digest: sha256:...
 
+  execution:
+    attempt_id: ...
+    generation: ...
+
   authority_checks:
     grant_signature: verified
     audience: verified
@@ -68,6 +72,38 @@ executor_assertion:
 
   outcome: succeeded | failed | unknown
 ```
+
+## Attempt and generation binding
+
+Content equality is not execution identity.
+
+A completion observation MUST be bound to the exact execution attempt it is claiming to settle. A verifier MUST NOT accept an old observation for a later attempt merely because the grant, input, and output digests are identical.
+
+The profile therefore carries:
+
+- a full stable `attempt_id`; and
+- a `generation` (or equivalent run-generation discriminator) so a resumed worker that reuses the same logical identity cannot inherit stale completion evidence.
+
+Display-truncated worker IDs are not sufficient evidence identifiers. Bind the full stable identity before clipping or presentation.
+
+Expected behavior:
+
+```text
+attempt A produces digest D
+  -> fresh observation for A: accept
+
+attempt B later produces digest D
+  -> A's old observation: reject
+  -> fresh observation for B: accept
+
+attempt A and B concurrent
+  -> one single-attempt observation cannot settle both
+
+same signed observation re-delivered for the same settled attempt
+  -> idempotently valid, not evidence of another execution
+```
+
+This rule is based on concrete PCP OS regression cases supplied in [KirtusJ/pcp-os#236](https://github.com/KirtusJ/pcp-os/issues/236#issuecomment-7267741843), including identical bytes across attempts and a worker-ID collision where a valid hash chain still associated the completion with the wrong operation.
 
 ## Grant handling
 
@@ -91,6 +127,14 @@ An authentic historical receipt only proves what the executor claims it checked 
 `unknown` is required for cases such as timeout or connection loss where the executor cannot truthfully distinguish success from failure.
 
 Do not map uncertainty to `failed` or `succeeded` merely to produce a terminal-looking result.
+
+A later service acknowledgment MUST NOT rewrite an earlier `unknown` receipt into `succeeded`. Preserve the original claim and append a new separately signed observation that:
+
+- binds the same attempt/generation;
+- references the prior receipt by event id + digest; and
+- binds the newly observed acknowledgment bytes.
+
+The historical receipt remains an accurate statement of what the executor knew at that earlier time.
 
 ## Evidence-package binding
 
