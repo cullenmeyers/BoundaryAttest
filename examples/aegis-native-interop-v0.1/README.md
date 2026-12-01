@@ -33,8 +33,10 @@ Instead, BoundaryAttest's TypeScript RFC 8785/JCS implementation is used as an i
 - each full native-envelope digest;
 - both Ed25519 signatures against independently selected role keys;
 - the exact request / attempt / trace bindings;
-- the host bundle's reference to the downstream receipt digest; and
-- role separation.
+- the host bundle's reference to the downstream receipt digest;
+- role separation;
+- Aegis-native timestamp monotonicity: `issued_at <= executed_at <= sealed_at`; and
+- the Aegis invariant that `COMMIT_VERIFIED` requires `biba_watermarked_low: false`.
 
 ## Byte-exact external vector
 
@@ -93,6 +95,6 @@ RFC 8785 canonical bytes
 + independently expected role keys
 ```
 
-Aegis remains authoritative for Aegis claim semantics and envelope structure. BoundaryAttest Interop v0.2 remains a separate envelope for systems that need it.
+Aegis remains authoritative for Aegis claim semantics and envelope structure. The timestamp and Biba checks are therefore adapter-level Aegis policy checks, not BoundaryAttest core rules. BoundaryAttest Interop v0.2 remains a separate envelope for systems that need it.
 
 This fixture therefore demonstrates native-object interoperability rather than claiming Aegis uses or needs BoundaryAttest.
