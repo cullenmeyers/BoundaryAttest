@@ -1,0 +1,75 @@
+{
+  "spec": {
+    "canonicalization": "RFC8785-JCS",
+    "digest": "SHA-256 (prefixed sha256:<hex> over RFC 8785 UTF-8 bytes)",
+    "signature": "Ed25519 over canonical RFC 8785 UTF-8 bytes of envelope.payload",
+    "floats_permitted": false
+  },
+  "public_keys": {
+    "host_vault_broker": {
+      "kid": "host-ed25519-test-v1",
+      "raw_b64url": "VQ-grrK9sjKUheSrXgw8WCF4ylB8JHEHjLsOt29fWos",
+      "raw_hex": "550fa0aeb2bdb2329485e4ab5e0c3c582178ca507c2471078cbb0eb76f5f5a8b"
+    },
+    "downstream_mcp_executor": {
+      "kid": "downstream-ed25519-test-v1",
+      "raw_b64url": "O8jI-Kov5aQ4apIn3VbjLTDrmNtNNd5Vvzi8BHqKuJk",
+      "raw_hex": "3bc8c8f8aa2fe5a4386a9227dd56e32d30eb98db4d35de55bf38bc047a8ab899"
+    }
+  },
+  "outbound_request": {
+    "schema_version": "aegis.handoff.request.v1",
+    "attempt_id": "att-jcs-20261130-001",
+    "trace_id": "trace-jcs-interop-001",
+    "tenant_id": "tenant-local-dev",
+    "actor_id": "walkthrough-agent",
+    "action": "mcp_tool_call",
+    "tool_name": "billing_invoice_export",
+    "target_host": "api.acme-vendor.example",
+    "biba_integrity": "HIGH",
+    "issued_at_unix": 1796085000
+  },
+  "request_digest": "sha256:2ed3f875011d9d5853c203612cc86a48485993b128e465a6d006264ea4740961",
+  "downstream_receipt": {
+    "alg": "Ed25519",
+    "canon": "RFC8785-JCS",
+    "payload": {
+      "schema_version": "aegis.handoff.downstream_receipt.v1",
+      "attempt_id": "att-jcs-20261130-001",
+      "trace_id": "trace-jcs-interop-001",
+      "tenant_id": "tenant-local-dev",
+      "request_digest": "sha256:2ed3f875011d9d5853c203612cc86a48485993b128e465a6d006264ea4740961",
+      "executor_runtime": "node-ts-mcp-worker",
+      "verdict": "EXECUTED_WITH_SCRUB",
+      "http_status": 200,
+      "redactions": 0,
+      "executed_at_unix": 1796085001,
+      "signer_role": "downstream_mcp_executor",
+      "signer_kid": "downstream-ed25519-test-v1"
+    },
+    "payload_digest": "sha256:7dab9815f67f71707703e41e5df2cea1d4d35701a38abc3397d6e010d493f5fd",
+    "signature_b64url": "wm5PlHjcL5w7gw84CAc_JHYaSze71k-R3emwtrKPHmvF4-ymupmxh02JqQqP9PXqrx8g9ww4OkwnP6EkQSXZDQ"
+  },
+  "downstream_receipt_digest": "sha256:b40625fa2bcad15cb671614664708e00a3c5904aa1d19634e4db2eb571e4747c",
+  "host_forensic_bundle": {
+    "alg": "Ed25519",
+    "canon": "RFC8785-JCS",
+    "payload": {
+      "schema_version": "aegis.handoff.host_forensic_bundle.v1",
+      "attempt_id": "att-jcs-20261130-001",
+      "trace_id": "trace-jcs-interop-001",
+      "tenant_id": "tenant-local-dev",
+      "request_digest": "sha256:2ed3f875011d9d5853c203612cc86a48485993b128e465a6d006264ea4740961",
+      "downstream_receipt_digest": "sha256:b40625fa2bcad15cb671614664708e00a3c5904aa1d19634e4db2eb571e4747c",
+      "host_runtime": "python-aegis-host-broker",
+      "biba_watermarked_low": false,
+      "final_status": "COMMIT_VERIFIED",
+      "sealed_at_unix": 1796085002,
+      "signer_role": "host_vault_broker",
+      "signer_kid": "host-ed25519-test-v1"
+    },
+    "payload_digest": "sha256:9202a2a49a216fffa17bb73d7573cd424efd35c59edbd055a543a93f348b2682",
+    "signature_b64url": "ScwE_VO6raiwS4PrPV0cHcuaFEaDnX04WQzxNqMjnjkw4BHHBQXWYPypFlv9Jxfbu7x7etshnQnh8Ofmcvm2CA"
+  },
+  "host_forensic_bundle_digest": "sha256:5b0c88d5f15874888d263c7f3e9a060be82fc4c621c76e241302da087293b82d"
+}
