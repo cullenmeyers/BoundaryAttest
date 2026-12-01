@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   loadFixture,
+  validateAegisNativePolicy,
   verifyAegisCrossRuntimeVector,
   verifyNativeAegisEnvelope,
 } from "../examples/aegis-native-interop-v0.1/verify.js";
@@ -59,4 +60,55 @@ test("changed downstream receipt breaks the host's digest binding", () => {
 
   const result = verifyAegisCrossRuntimeVector(changed);
   assert.equal(result.ok, false);
+});
+
+
+test("Aegis native policy accepts non-decreasing issued/executed/sealed timestamps", () => {
+  const vector = loadFixture();
+  assert.deepEqual(validateAegisNativePolicy(vector), { ok: true });
+});
+
+test("Aegis native policy rejects execution before issuance", () => {
+  const vector = loadFixture();
+  const changed = JSON.parse(JSON.stringify(vector)) as Record<string, unknown>;
+  const request = changed.outbound_request as Record<string, unknown>;
+  const downstream = changed.downstream_receipt as Record<string, unknown>;
+  const payload = downstream.payload as Record<string, unknown>;
+  request.issued_at_unix = 1796085002;
+  payload.executed_at_unix = 1796085001;
+
+  assert.deepEqual(
+    validateAegisNativePolicy(changed),
+    { ok: false, reason: "aegis_timestamp_order_mismatch" },
+  );
+});
+
+test("Aegis native policy rejects sealing before execution", () => {
+  const vector = loadFixture();
+  const changed = JSON.parse(JSON.stringify(vector)) as Record<string, unknown>;
+  const downstream = changed.downstream_receipt as Record<string, unknown>;
+  const downstreamPayload = downstream.payload as Record<string, unknown>;
+  const host = changed.host_forensic_bundle as Record<string, unknown>;
+  const hostPayload = host.payload as Record<string, unknown>;
+  downstreamPayload.executed_at_unix = 1796085003;
+  hostPayload.sealed_at_unix = 1796085002;
+
+  assert.deepEqual(
+    validateAegisNativePolicy(changed),
+    { ok: false, reason: "aegis_timestamp_order_mismatch" },
+  );
+});
+
+test("Aegis COMMIT_VERIFIED rejects a low Biba watermark", () => {
+  const vector = loadFixture();
+  const changed = JSON.parse(JSON.stringify(vector)) as Record<string, unknown>;
+  const host = changed.host_forensic_bundle as Record<string, unknown>;
+  const payload = host.payload as Record<string, unknown>;
+  payload.final_status = "COMMIT_VERIFIED";
+  payload.biba_watermarked_low = true;
+
+  assert.deepEqual(
+    validateAegisNativePolicy(changed),
+    { ok: false, reason: "aegis_commit_verified_requires_clean_biba_watermark" },
+  );
 });
