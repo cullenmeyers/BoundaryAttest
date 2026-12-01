@@ -83,6 +83,44 @@ export function verifyNativeAegisEnvelope(
   }
 }
 
+export function validateAegisNativePolicy(vector: unknown): NativeAegisResult {
+  if (!isRecord(vector)
+    || !isRecord(vector.outbound_request)
+    || !isRecord(vector.downstream_receipt)
+    || !isRecord(vector.downstream_receipt.payload)
+    || !isRecord(vector.host_forensic_bundle)
+    || !isRecord(vector.host_forensic_bundle.payload)) {
+    return { ok: false, reason: "invalid_vector" };
+  }
+
+  const issuedAt = vector.outbound_request.issued_at_unix;
+  const executedAt = vector.downstream_receipt.payload.executed_at_unix;
+  const sealedAt = vector.host_forensic_bundle.payload.sealed_at_unix;
+
+  if (
+    !Number.isSafeInteger(issuedAt)
+    || !Number.isSafeInteger(executedAt)
+    || !Number.isSafeInteger(sealedAt)
+  ) {
+    return { ok: false, reason: "invalid_aegis_timestamp" };
+  }
+
+  if ((issuedAt as number) > (executedAt as number)
+    || (executedAt as number) > (sealedAt as number)) {
+    return { ok: false, reason: "aegis_timestamp_order_mismatch" };
+  }
+
+  const hostPayload = vector.host_forensic_bundle.payload;
+  if (
+    hostPayload.final_status === "COMMIT_VERIFIED"
+    && hostPayload.biba_watermarked_low !== false
+  ) {
+    return { ok: false, reason: "aegis_commit_verified_requires_clean_biba_watermark" };
+  }
+
+  return { ok: true };
+}
+
 export function verifyAegisCrossRuntimeVector(vector: unknown): NativeAegisResult {
   if (!isRecord(vector)
     || !isRecord(vector.public_keys)
@@ -157,6 +195,9 @@ export function verifyAegisCrossRuntimeVector(vector: unknown): NativeAegisResul
     return { ok: false, reason: "downstream_chain_binding_mismatch" };
   }
 
+  const nativePolicy = validateAegisNativePolicy(vector);
+  if (!nativePolicy.ok) return nativePolicy;
+
   return { ok: true };
 }
 
@@ -206,7 +247,9 @@ function main(): void {
   console.log("PASS host Ed25519 signature verifies under independently expected host key");
   console.log("PASS host bundle binds the exact downstream receipt digest and execution attempt");
   console.log("PASS opposite-role verification fails before a valid signature can satisfy the wrong actor role");
-  console.log("LIMIT Aegis keeps its native envelope; this adapter does not reinterpret it as BoundaryAttest Interop v0.2");
+  console.log("PASS Aegis native policy enforces issued_at <= executed_at <= sealed_at");
+  console.log("PASS Aegis COMMIT_VERIFIED requires biba_watermarked_low=false");
+  console.log("LIMIT Aegis keeps its native envelope; these policy checks remain Aegis-owned adapter semantics, not BoundaryAttest core");
 }
 
 if (
