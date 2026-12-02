@@ -135,6 +135,22 @@ The second documents a worker-ID collision where two distinct full IDs shared th
 
 BoundaryAttest therefore treats content binding and execution binding as separate properties. The Grantex external-executor fixture now carries an exact `attempt_id` + `generation`, rejects cross-attempt settlement, permits idempotent re-delivery for the same attempt, and models a later acknowledgment as a separate linked claim rather than rewriting an earlier `outcome: unknown`.
 
+## Pattern 17: Aegis native-envelope reciprocal verification
+
+[Aegis Tenant Vault](https://github.com/Christianlamas062/aegis-tenant-vault) and BoundaryAttest now maintain a reciprocal reference over the same synthetic Aegis-native handoff vector without introducing runtime coupling or translating the native envelopes.
+
+The [Aegis joint reference architecture](https://github.com/Christianlamas062/aegis-tenant-vault/blob/main/docs/interop-boundaryattest.md) and [offline Python runner](https://github.com/Christianlamas062/aegis-tenant-vault/blob/main/scripts/interop_reference_flow.py), refined in commit [`bbf51d2`](https://github.com/Christianlamas062/aegis-tenant-vault/commit/bbf51d2e05b72777facd51f68f6fffbd26815799), independently verify the same wire contract that BoundaryAttest checks in the [Aegis TypeScript fixture](../examples/aegis-native-interop-v0.1/). Aegis runs its own Python verifier; BoundaryAttest runs its own TypeScript harness; neither calls the other at runtime.
+
+The useful composition is therefore native-object interoperability rather than a universal receipt wrapper. Both sides check RFC 8785/JCS canonicalization, SHA-256 digest chaining, independent Ed25519 role keys, exact attempt/trace bindings, and selected Aegis adapter invariants. Aegis remains authoritative for host policy and envelope semantics.
+
+The joint reference also separates three categories that should not be collapsed:
+
+- **cryptographically verified facts:** properties directly recomputed from the signed bytes and independently supplied role keys;
+- **signed actor claims:** what the expected host or downstream key attested, without treating the signature as proof of objective runtime truth; and
+- **unresolved / out of scope:** business-logic correctness, organizational key ownership, compromised runtimes, and other facts outside the portable evidence boundary.
+
+This is a reciprocal interoperability reference, not a runtime dependency, production deployment, endorsement of objective claim truth, or requirement that Aegis emit BoundaryAttest receipts. It is positive evidence for BoundaryAttest's broader direction: verify native signed evidence directly when possible, and keep source-owned semantics outside the core.
+
 ## What these patterns have in common
 
 - A distinct actor has a distinct claim that must remain attributable; crossing a system or trust boundary alone is insufficient.

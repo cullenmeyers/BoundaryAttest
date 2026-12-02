@@ -83,6 +83,24 @@ npm run example:aegis-native-interop-v0.1
 npm test
 ```
 
+## Reciprocal joint reference flow
+
+Aegis now carries a reciprocal, zero-runtime-coupling reference flow at commit [`bbf51d2`](https://github.com/Christianlamas062/aegis-tenant-vault/commit/bbf51d2e05b72777facd51f68f6fffbd26815799):
+
+- [joint reference architecture and Mermaid sequence](https://github.com/Christianlamas062/aegis-tenant-vault/blob/main/docs/interop-boundaryattest.md);
+- [offline three-scenario Python runner](https://github.com/Christianlamas062/aegis-tenant-vault/blob/main/scripts/interop_reference_flow.py); and
+- [Aegis cross-runtime interoperability section](https://github.com/Christianlamas062/aegis-tenant-vault#cross-runtime-interoperability-rfc-8785-jcs--ed25519).
+
+The two repositories independently verify the same Aegis-native vector and role/binding invariants. Aegis uses its Python verifier; BoundaryAttest uses this TypeScript harness. Neither repository invokes the other at runtime.
+
+The shared reference uses a three-tier reporting model:
+
+1. **Cryptographically verified facts** — canonical bytes, digests, signatures, role binding, causal linkage, and adapter invariants that can be checked directly.
+2. **Signed actor claims** — what the expected host or downstream key attested, without upgrading those claims into objective runtime truth.
+3. **Unresolved / out of scope** — external business-logic truth, organizational key ownership, runtime compromise, and other facts not established by the signatures.
+
+Aegis additionally enforces an outbound host-policy rule that blocks `COMMIT_VERIFIED` when `outbound_request.biba_integrity != "HIGH"`. BoundaryAttest PR #23 mirrors the timestamp monotonicity and `biba_watermarked_low: false` checks, but deliberately leaves that extra host policy Aegis-owned.
+
 ## Architectural result
 
 The useful interoperability layer here is narrower than a universal receipt envelope:
