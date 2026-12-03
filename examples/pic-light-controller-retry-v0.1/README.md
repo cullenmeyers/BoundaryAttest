@@ -103,7 +103,9 @@ The runnable fixture rejects:
 
 - changed PIC proposal bytes;
 - a controller receipt bound to the wrong PIC `args_digest`;
-- a retry receipt whose prior-receipt digest is wrong; and
+- a controller observation naming a different device than the PIC-approved device;
+- a retry receipt whose prior-receipt digest is wrong;
+- a retry whose linked prior receipt is signed but fails the full executed semantics; and
 - a retry claim that asserts another execution instead of `execution_count_delta: 0`.
 
 ## Run
