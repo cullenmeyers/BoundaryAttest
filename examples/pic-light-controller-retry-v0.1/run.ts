@@ -320,6 +320,73 @@ export function createControllerReceipt(
   return createInteropV02Receipt(claim, privateKeyPem) as unknown as JsonRecord;
 }
 
+function validateControllerIdentity(
+  observation: JsonRecord,
+  expected: PicApprovalBinding,
+): string | null {
+  const controller = observation.controller;
+  if (!isRecord(controller)) return "invalid_controller_identity";
+  if (controller.device_id !== expected.device_id) {
+    return "controller_device_mismatch";
+  }
+  return null;
+}
+
+function validateExecutedClaimSemantics(
+  claim: JsonRecord,
+  expected: PicApprovalBinding,
+  deliveryIndex: number,
+): FixtureResult {
+  if (
+    claim.receipt_role !== "server_attested"
+    || claim.action_type !== ACTION_TYPE
+    || claim.status !== "recorded"
+  ) {
+    return { ok: false, reason: "invalid_controller_receipt" };
+  }
+
+  const observation = claim.controller_observation;
+  if (!isRecord(observation) || observation.profile !== PROFILE_ID) {
+    return { ok: false, reason: "invalid_controller_observation" };
+  }
+
+  const controllerError = validateControllerIdentity(observation, expected);
+  if (controllerError) return { ok: false, reason: controllerError };
+
+  const picBindingError = validatePicBinding(observation.pic_approval, expected);
+  if (picBindingError) return { ok: false, reason: picBindingError };
+
+  const delivery = observation.delivery;
+  if (
+    !isRecord(delivery)
+    || delivery.index !== deliveryIndex
+    || delivery.proposal_sha256 !== expected.proposal_sha256
+  ) {
+    return { ok: false, reason: "delivery_binding_mismatch" };
+  }
+
+  if (observation.decision !== "executed") {
+    return { ok: false, reason: "controller_decision_mismatch" };
+  }
+  if (observation.execution_count_delta !== 1) {
+    return { ok: false, reason: "executed_must_claim_one_execution" };
+  }
+  if (hasOwn(observation, "prior_controller_receipt")) {
+    return { ok: false, reason: "executed_must_not_reference_prior_receipt" };
+  }
+
+  const call = observation.observed_call;
+  if (
+    !isRecord(call)
+    || call.method !== "Light.flash"
+    || call.duration_s !== expected.duration_s
+  ) {
+    return { ok: false, reason: "executed_call_binding_mismatch" };
+  }
+
+  return { ok: true };
+}
+
 function validatePicBinding(value: unknown, expected: PicApprovalBinding): string | null {
   if (!isRecord(value)) return "invalid_pic_approval_binding";
 
@@ -388,6 +455,12 @@ export function validateControllerReceipt(
     return { ok: false, reason: "invalid_controller_observation" };
   }
 
+  const controllerError = validateControllerIdentity(
+    observation,
+    expected.binding,
+  );
+  if (controllerError) return { ok: false, reason: controllerError };
+
   const picBindingError = validatePicBinding(
     observation.pic_approval,
     expected.binding,
@@ -408,21 +481,11 @@ export function validateControllerReceipt(
   }
 
   if (expected.decision === "executed") {
-    if (observation.execution_count_delta !== 1) {
-      return { ok: false, reason: "executed_must_claim_one_execution" };
-    }
-    if (hasOwn(observation, "prior_controller_receipt")) {
-      return { ok: false, reason: "executed_must_not_reference_prior_receipt" };
-    }
-    const call = observation.observed_call;
-    if (
-      !isRecord(call)
-      || call.method !== "Light.flash"
-      || call.duration_s !== expected.binding.duration_s
-    ) {
-      return { ok: false, reason: "executed_call_binding_mismatch" };
-    }
-    return { ok: true };
+    return validateExecutedClaimSemantics(
+      claim,
+      expected.binding,
+      expected.deliveryIndex,
+    );
   }
 
   if (observation.execution_count_delta !== 0) {
@@ -446,23 +509,20 @@ export function validateControllerReceipt(
   const priorClaim = isRecord(expected.priorReceipt.claim)
     ? expected.priorReceipt.claim
     : null;
-  if (!priorClaim || !isRecord(priorClaim.controller_observation)) {
+  if (!priorClaim) {
     return { ok: false, reason: "invalid_prior_controller_receipt" };
   }
-  const priorObservation = priorClaim.controller_observation;
-  if (
-    priorObservation.profile !== PROFILE_ID
-    || priorObservation.decision !== "executed"
-  ) {
-    return { ok: false, reason: "prior_receipt_must_be_execution" };
-  }
 
-  const priorPicBindingError = validatePicBinding(
-    priorObservation.pic_approval,
+  const priorExecutionResult = validateExecutedClaimSemantics(
+    priorClaim,
     expected.binding,
+    expected.deliveryIndex - 1,
   );
-  if (priorPicBindingError) {
-    return { ok: false, reason: "prior_pic_binding_mismatch" };
+  if (!priorExecutionResult.ok) {
+    return {
+      ok: false,
+      reason: `prior_${priorExecutionResult.reason}`,
+    };
   }
 
   const priorRef = observation.prior_controller_receipt;
