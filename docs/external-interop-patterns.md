@@ -121,7 +121,7 @@ Their rule is stricter: crossing a trust boundary does not by itself require ano
 
 They also tested the independent-review case. Their preferred model is for evaluator B to make B's own signed task response with the original evidence as its subject, rather than introducing another generic envelope. Multiple evaluators can assess the same immutable source independently.
 
-The discussion identified a separate unresolved problem: **document lifetime and claim applicability are not the same thing**. A signed response may remain authentic and worth retaining even after the determination it carries should no longer be relied upon without re-evaluation. The draft [verification assertion profile](verification-assertion-profile-v0.1-draft.md) therefore separates document authenticity, determination semantics, evidence as-of state, unresolved checks, and applicability/revalidation conditions.
+The discussion identified a separate unresolved problem: **document lifetime and claim applicability are not the same thing**. A signed response may remain authentic and worth retaining even after the verification state it carries should no longer be relied upon without re-evaluation. The narrower [verification record profile](verification-record-profile-v0.1-draft.md) therefore separates document authenticity, per-check verification state, evidence as-of state, trust inputs, and applicability/revalidation conditions. Any later review/reliance decision belongs in a separate actor-owned claim.
 
 This is negative evidence against positioning BoundaryAttest as a universal signed envelope, and positive evidence for profile-level assertion semantics that can ride either in BoundaryAttest's Interop envelope or in a native ecosystem's signed response format.
 
@@ -150,6 +150,24 @@ The joint reference also separates three categories that should not be collapsed
 - **unresolved / out of scope:** business-logic correctness, organizational key ownership, compromised runtimes, and other facts outside the portable evidence boundary.
 
 This is a reciprocal interoperability reference, not a runtime dependency, production deployment, endorsement of objective claim truth, or requirement that Aegis emit BoundaryAttest receipts. It is positive evidence for BoundaryAttest's broader direction: verify native signed evidence directly when possible, and keep source-owned semantics outside the core.
+
+## Pattern 18: GUAC-style first-class verification records
+
+[GUAC Issue #3343](https://github.com/guacsec/guac/issues/3343) tested whether independent verification results should be modeled as first-class evidence rather than collapsed into properties of the artifact being verified.
+
+Independent researcher Eshaan Jain proposed one Attestation node per verification record, with the artifact digest as subject and a predicate carrying verifier identity/version, verification-profile id/version, trust inputs, explicit per-check states, verification/evidence timing, and applicability/revalidation metadata. The proposal deliberately keeps downstream policy out of the verification record.
+
+A key refinement is that the overall verification result should be **derived from the per-check states**, not stored as a separately writable field. That prevents a record from claiming a positive overall result while a required check remains unresolved. The proposed base states distinguish:
+
+- resolved/satisfied;
+- resolved/failed;
+- unresolved;
+- verification not run; and
+- required evidence unavailable.
+
+The same artifact may therefore have multiple independently attributable verification records under different verifiers, profiles, or trust inputs without requiring one merged "truth" in the graph.
+
+BoundaryAttest's [verification record profile draft](verification-record-profile-v0.1-draft.md) adopts this separation as an experimental interoperability target. This is design feedback from an independent researcher in the GUAC repository, **not** an official GUAC schema, maintainer endorsement, adoption commitment, or statement that GUAC currently implements this predicate.
 
 ## What these patterns have in common
 
