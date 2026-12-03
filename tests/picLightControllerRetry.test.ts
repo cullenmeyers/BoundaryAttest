@@ -183,3 +183,73 @@ test("retry cannot claim another execution", () => {
     { ok: false, reason: "retry_must_not_claim_execution" },
   );
 });
+
+
+test("controller observation device must match the PIC-approved device", () => {
+  const pic = loadPinnedPicApproval();
+  assert.equal(pic.ok, true);
+  if (!pic.ok) return;
+
+  const privateKey = readFileSync(PRIVATE_KEY, "utf8");
+  const publicKey = readFileSync(PUBLIC_KEY, "utf8");
+
+  const executionClaim = createControllerClaim({
+    binding: pic.binding,
+    decision: "executed",
+    deliveryIndex: 1,
+  });
+  const observation = executionClaim.controller_observation as Record<string, unknown>;
+  const controller = observation.controller as Record<string, unknown>;
+  controller.device_id = "device-b";
+
+  const receipt = createControllerReceipt(executionClaim, privateKey);
+  assert.deepEqual(
+    validateControllerReceipt(JSON.stringify(receipt), publicKey, {
+      binding: pic.binding,
+      decision: "executed",
+      deliveryIndex: 1,
+    }),
+    { ok: false, reason: "controller_device_mismatch" },
+  );
+});
+
+test("retry revalidates the full prior execution semantics", () => {
+  const pic = loadPinnedPicApproval();
+  assert.equal(pic.ok, true);
+  if (!pic.ok) return;
+
+  const privateKey = readFileSync(PRIVATE_KEY, "utf8");
+  const publicKey = readFileSync(PUBLIC_KEY, "utf8");
+
+  const malformedExecutionClaim = createControllerClaim({
+    binding: pic.binding,
+    decision: "executed",
+    deliveryIndex: 1,
+  });
+  const malformedObservation =
+    malformedExecutionClaim.controller_observation as Record<string, unknown>;
+  malformedObservation.execution_count_delta = 0;
+
+  const malformedExecutionReceipt = createControllerReceipt(
+    malformedExecutionClaim,
+    privateKey,
+  );
+
+  const retryClaim = createControllerClaim({
+    binding: pic.binding,
+    decision: "retry_recognized",
+    deliveryIndex: 2,
+    priorReceipt: malformedExecutionReceipt,
+  });
+  const retryReceipt = createControllerReceipt(retryClaim, privateKey);
+
+  assert.deepEqual(
+    validateControllerReceipt(JSON.stringify(retryReceipt), publicKey, {
+      binding: pic.binding,
+      decision: "retry_recognized",
+      deliveryIndex: 2,
+      priorReceipt: malformedExecutionReceipt,
+    }),
+    { ok: false, reason: "prior_executed_must_claim_one_execution" },
+  );
+});
