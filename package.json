@@ -61,7 +61,8 @@
     "verify:artifact": "node dist/src/index.js verify-artifact",
     "prepack": "npm run build",
     "check:package": "npm run build && node scripts/check-package.mjs",
-    "example:aegis-native-interop-v0.1": "node dist/examples/aegis-native-interop-v0.1/verify.js"
+    "example:aegis-native-interop-v0.1": "node dist/examples/aegis-native-interop-v0.1/verify.js",
+    "example:pic-light-controller-retry-v0.1": "node dist/examples/pic-light-controller-retry-v0.1/run.js"
   },
   "devDependencies": {
     "@modelcontextprotocol/sdk": "^1.29.0",
