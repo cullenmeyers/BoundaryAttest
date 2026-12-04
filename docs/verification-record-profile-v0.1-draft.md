@@ -75,7 +75,7 @@ Field names are experimental and may change.
   "profile": {
     "id": "example-verification-profile",
     "version": "3",
-    "digest": "sha256:<optional-profile-artifact-digest>"
+    "digest": "sha256:<exact-profile-artifact-digest>"
   },
 
   "trust_inputs": [
@@ -136,13 +136,18 @@ The portable record MUST NOT contain an independently writable overall outcome t
 
 A consumer derives any summary result from:
 
-1. the declared profile/version;
+1. the exact declared profile artifact;
 2. which checks that profile defines as required; and
 3. the signed per-check states.
+
+A profile used for deterministic derivation MUST declare at least one required check.
 
 A minimal derivation is:
 
 ```text
+required check set is empty
+  -> incomplete / invalid-for-derivation
+
 all required checks == resolved_satisfied
   -> verified
 
@@ -152,6 +157,8 @@ any required check == resolved_failed
 otherwise
   -> incomplete / unresolved
 ```
+
+The zero-required-check rule prevents vacuous verification: the logical statement "all required checks passed" is otherwise true when the required set is empty, even though no verification obligation existed.
 
 The labels `verified`, `failed`, and `incomplete` are derived presentation values, not separately signed facts.
 
@@ -167,11 +174,20 @@ The verification record does not prove the verifier implementation was trustwort
 
 ## Verification profile identity
 
-The profile is identified by both `id` and `version`.
+The profile is identified by `id`, `version`, and—whenever a consumer derives a verification result from profile-defined required checks—the digest of the exact profile artifact used.
 
 A stable ID with a mutable meaning is insufficient because the same artifact can legitimately produce a different result under a later profile revision.
 
-Where a stable profile artifact exists, `profile.digest` may additionally bind the exact profile bytes or canonical representation.
+Likewise, `id` + `version` alone are not enough for deterministic derivation when the consumer does not already possess an immutable, independently resolved profile definition. The consumer must know the exact profile bytes that define which checks are required.
+
+Therefore, when derivation matters:
+
+- `profile.digest` is REQUIRED;
+- the digest covers the exact immutable profile artifact or a profile-defined canonical representation;
+- the consumer must retrieve or already possess bytes that match that digest before deriving a summary result; and
+- a missing or mismatched profile artifact yields `incomplete / unresolved`, never `verified`.
+
+A profile that is informational only and is never used to derive a result may omit the digest, but consumers must not infer required-check semantics from an unbound mutable profile reference.
 
 ## Trust inputs
 
@@ -297,7 +313,7 @@ See [Evidence Review Predicate v0.1 draft](evidence-review-predicate-v0.1-draft.
 1. Which trust-input reference forms are sufficiently interoperable across ecosystems?
 2. Should profiles require exact binary digests for verifiers when a stable semantic version exists?
 3. Which applicability fields are generic versus domain-specific?
-4. How should a profile define required versus optional checks without making the record itself a policy engine?
+4. What interoperable profile-artifact format should declare required versus optional checks without turning the verification record itself into a policy engine?
 5. Can the same semantic record map cleanly into BoundaryAttest, in-toto/DSSE, GUAC-style attestation graphs, and native signed response formats without lossy translation?
 
 No answer to these questions changes BoundaryAttest Interop v0.2. This is a design experiment, not a protocol revision or release commitment.
