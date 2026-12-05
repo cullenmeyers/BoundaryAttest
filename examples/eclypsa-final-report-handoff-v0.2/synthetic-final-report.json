@@ -1,0 +1,27 @@
+{
+  "fixture_notice": "Synthetic test representation only; not an official ECLYPSA final-report schema.",
+  "report_version": "synthetic-1",
+  "task": {
+    "kind": "security_recon_summary",
+    "target": "192.0.2.10",
+    "authorization_ref": "synthetic://authorization/fixture-001"
+  },
+  "execution": {
+    "status": "completed",
+    "engine_version": "0.0.1-alpha",
+    "plugin": "recon",
+    "observations": [
+      {
+        "port": 443,
+        "service": "https",
+        "state": "open"
+      }
+    ]
+  },
+  "summary": "Synthetic fixture: one HTTPS service observed.",
+  "limitations": [
+    "No real target was scanned.",
+    "No ECLYPSA runtime executed.",
+    "Findings are synthetic fixture content."
+  ]
+}
