@@ -1,0 +1,32 @@
+{
+  "claim": {
+    "receipt_version": "0.2",
+    "receipt_role": "server_attested",
+    "event_id": "eclypsa-synthetic-handoff:server:001",
+    "timestamp": "2026-12-05T18:00:00.000Z",
+    "action_type": "eclypsa.synthetic_final_report_handoff",
+    "status": "exported",
+    "eclypsa_handoff": {
+      "source": {
+        "repository": "mkfih3r/eclypsa-ai",
+        "commit": "26d0c6c4012790957b695613773a1e550eca60d7",
+        "react_path": "agent/react.py",
+        "api_path": "api/server.py"
+      },
+      "artifact": {
+        "filename": "synthetic-final-report.json",
+        "media_type": "application/json",
+        "representation": "raw_bytes",
+        "byte_length": 720,
+        "sha256": "23b8d2595bbafa03f5a6381bab12e3cc17a8a8585c3eea5099e8a96521d18280"
+      },
+      "context": {
+        "provenance": "synthetic_test_representation",
+        "official_eclypsa_report_schema": false
+      },
+      "assertion_scope": "Expected server signer attests only to export of the exact synthetic report bytes and the signed fixture context."
+    }
+  },
+  "signature": "HWCM73YJh11aotDRxNCOgqCCT8K3aaGnpD5YrGujq6NZ1J2V8/vJWZm/W9pAWWxhLhlC9/mYC8w99Z1/8hNpDA==",
+  "public_key_id": "sha256:a3fc65e43c26d006f58b2efabd7ad3c4cd940fe6bd903ed2fdb38d1714b2319e"
+}
