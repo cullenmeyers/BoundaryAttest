@@ -1,0 +1,35 @@
+{
+  "claim": {
+    "receipt_version": "0.2",
+    "receipt_role": "client_observed",
+    "event_id": "eclypsa-synthetic-handoff:client:001",
+    "timestamp": "2026-12-05T18:00:01.000Z",
+    "action_type": "eclypsa.synthetic_final_report_observation",
+    "status": "observed",
+    "eclypsa_observation": {
+      "artifact": {
+        "filename": "synthetic-final-report.json",
+        "media_type": "application/json",
+        "representation": "raw_bytes",
+        "byte_length": 720,
+        "sha256": "23b8d2595bbafa03f5a6381bab12e3cc17a8a8585c3eea5099e8a96521d18280"
+      },
+      "server_receipt": {
+        "event_id": "eclypsa-synthetic-handoff:server:001",
+        "digest": "sha256:fa087657268e33dccb37f6447dd595a4474669e6d236133e684b27bd8b25c4ec",
+        "representation": "rfc8785_jcs"
+      },
+      "observation": {
+        "received_exact_artifact": true,
+        "received_exact_server_receipt": true
+      },
+      "context": {
+        "provenance": "synthetic_test_representation",
+        "official_eclypsa_report_schema": false
+      },
+      "assertion_scope": "Expected client signer attests only that it observed the exact synthetic report bytes and exact server receipt object."
+    }
+  },
+  "signature": "mJgBCEw4Fd+M1TTWJQQ28Pv+aUp5MLIOSd8dUHX0dWIDlzqOjGuJVqryMsEKWAAV6l86sG8KlHYjLk+/U7qjDw==",
+  "public_key_id": "sha256:00f2593ebb3c3ab935adb94cec6d027fa8968add702af300044cf268d56dae72"
+}
