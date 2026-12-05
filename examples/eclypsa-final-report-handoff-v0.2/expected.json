@@ -1,0 +1,8 @@
+{
+  "report_filename": "synthetic-final-report.json",
+  "report_byte_length": 720,
+  "report_sha256": "23b8d2595bbafa03f5a6381bab12e3cc17a8a8585c3eea5099e8a96521d18280",
+  "server_public_key_id": "sha256:a3fc65e43c26d006f58b2efabd7ad3c4cd940fe6bd903ed2fdb38d1714b2319e",
+  "client_public_key_id": "sha256:00f2593ebb3c3ab935adb94cec6d027fa8968add702af300044cf268d56dae72",
+  "server_receipt_jcs_digest": "sha256:fa087657268e33dccb37f6447dd595a4474669e6d236133e684b27bd8b25c4ec"
+}
