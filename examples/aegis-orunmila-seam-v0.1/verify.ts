@@ -139,6 +139,8 @@ export function deriveCase(result: Record<string, unknown>): {
   if (
     commitCount === 0
     && deniedEvents.length > 0
+    && aegis.audit_chain_ok === true
+    && orunmila.verify_ok === true
     && !markerExists
     && orunmila.sentinel_status === null
   ) {
@@ -280,6 +282,7 @@ function main(): void {
   console.log("PASS recomputed marker JCS/SHA-256 joins match the published cross-check fields");
   console.log("PASS sanitized Aegis telemetry and Orunmila odù/session excerpts agree with bundle summaries");
   console.log("LIMIT sanitized bundle reports native verification outcomes but does not contain every raw native-chain row needed to independently replay both native verifiers");
+  console.log("LIMIT Orunmila verify_ok shows hash-chain integrity of the provided record, not proof that a live agent session produced it");
   console.log("LIMIT BoundaryAttest adds no signature or wrapper; it only correlates published native evidence");
 }
 
