@@ -115,3 +115,23 @@ test("published excerpt summaries must remain internally consistent", () => {
     reason: "case_4_digest_mismatch:orunmila_sentinel_status_mismatch",
   });
 });
+
+test("negative control fails closed when native chain status is not verified", () => {
+  for (const field of ["audit_chain_ok", "verify_ok"] as const) {
+    const value = bundle();
+    const case5 = value.results[4];
+    if (field === "audit_chain_ok") {
+      const aegis = case5.aegis as Record<string, unknown>;
+      aegis.audit_chain_ok = false;
+    } else {
+      const orunmila = case5.orunmila as Record<string, unknown>;
+      orunmila.verify_ok = false;
+    }
+
+    const result = verifyPublishedBundle(JSON.stringify(value));
+    assert.deepEqual(result, {
+      ok: false,
+      reason: "case_5_negative_control_role_swap:verdict_mismatch",
+    });
+  }
+});
