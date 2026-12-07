@@ -4,7 +4,7 @@ This example verifies the **published sanitized 5-case bundle** from:
 
 https://github.com/RevSheggs/orunmila/issues/34
 
-The run was produced by Christian Lamas against Aegis and Orunmila v1.1.1 and posted publicly for independent review. BoundaryAttest does **not** re-sign, wrap, or replace either system's native record.
+Christian Lamas published the bundle for independent review using Aegis and Orunmila v1.1.1. The exact live-versus-scripted construction of the individual sessions is still being clarified in that issue. This example therefore makes **no claim that a live agent session produced any of the records**. BoundaryAttest does **not** re-sign, wrap, or replace either system's native record.
 
 ## What BoundaryAttest does here
 
@@ -41,7 +41,9 @@ The expected published outcomes are:
 
 The sanitized bundle includes Christian's native verification result `audit_chain_ok: true` and Orunmila `verify_ok: true`, plus selected telemetry / odù / verdict excerpts.
 
-It does **not** include every raw Aegis SQLite ledger row or every raw Orunmila chain row needed to independently replay both native verifiers from first principles.
+For Orunmila specifically, `verify_ok: true` means the provided hash-chained record is internally intact / has not been changed after it was written. Orunmila's hash chain is **not a signature**, and `verify_ok: true` does not establish that a live agent session produced the record or who produced it.
+
+The bundle also does **not** include every raw Aegis SQLite ledger row or every raw Orunmila chain row needed to independently replay both native verifiers from first principles.
 
 Therefore this example independently verifies:
 
@@ -49,7 +51,7 @@ Therefore this example independently verifies:
 - the cross-system marker fingerprint join;
 - the derived five-case classification.
 
-It does **not** independently re-prove the entire native Aegis or Orunmila chain from omitted bytes.
+It does **not** independently re-prove the entire native Aegis or Orunmila chain from omitted bytes, prove live-session provenance, or prove which OS process physically wrote the marker file.
 
 That distinction is deliberate. Native evidence remains native evidence.
 
@@ -75,7 +77,7 @@ In particular:
 - `watch_proven=false` keeps Case 3 unresolved even when the file fingerprint matches;
 - `saw_nothing` remains weaker than a positive Sentinel observation;
 - a real filesystem observation with the wrong fingerprint remains a mismatch;
-- an Aegis policy denial with no side effect remains a negative control.
+- an Aegis policy denial with no side effect is accepted as the negative control only when the published Aegis chain check and Orunmila record-integrity check are also true.
 
 No actor's evidence is relabeled as another actor's claim.
 
