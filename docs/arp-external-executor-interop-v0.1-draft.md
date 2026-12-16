@@ -4,126 +4,124 @@ Status: experimental interoperability fixture. This does not change BoundaryAtte
 
 Runnable fixture: [`examples/arp-external-executor-v0.1/`](../examples/arp-external-executor-v0.1/).
 
+External review: Christopher Ryan Evans's 16 December 2026 ARP × BoundaryAttest review reproduced the original probe and identified a useful fixture correction: the original copied record was ARP V06, an intentional Tier 1 signature-negative case. The revision here incorporates that finding.
+
 ## Research question
 
-Can an ARP write-ahead commitment and a BoundaryAttest execution receipt coexist without duplicating native evidence?
+Can an ARP write-ahead commitment and a BoundaryAttest execution receipt coexist without duplicating native evidence or conflating independent verification layers?
 
 The proposed boundary is:
 
 ```text
 ARP producer
-  -> signs and persists proposed action before release
-  -> ARP remains authoritative for deliberation and native release-journal evidence
+  -> signs proposed action before release
+  -> ARP remains authoritative for native deliberation and journal evidence
+
+receiver
+  -> verifies ARP under ARP-native rules
+  -> applies receiver policy
 
 independent external executor
-  -> receives the exact ARP record
-  -> verifies it under ARP's own rules
+  -> consumes exact proposal bytes
   -> performs one concrete attempt
   -> signs only its own newly available execution observation
 ```
 
-This follows the stronger BoundaryAttest selection rule:
-
-> A new record is justified by a genuinely new consequential attributable claim or observation that prior immutable evidence could not already truthfully contain.
-
-A change of network boundary alone is insufficient. A change of actor is useful evidence that a new claim may exist, but it is not the definition.
-
 ## Native ARP evidence stays native
 
-ARP's experimental release journal already signs observations including `withheld`, `dispatch_started`, `released_without_callback`, `callback_returned`, and `callback_raised`.
+BoundaryAttest does not reproduce ARP Tier 1 verification, receiver-policy evaluation, or ARP release-journal observations.
 
-BoundaryAttest should not create a second receipt for those same ARP-owned observations merely to place its own envelope around them.
+The executor receipt therefore contains no `arp_tier1` success field. A separately authenticated executor statement must not be confused with independent verification of the record it references.
 
-The interoperability probe therefore begins only when execution is performed by a separately operated executor outside ARP's own observation domain.
+## Pinned controls
 
-## Cross-protocol binding
-
-The executor-owned BoundaryAttest claim references the ARP evidence in two ways:
-
-1. an exact-byte SHA-256 digest over the transported ARP record, used only as a cross-protocol artifact binding; and
-2. the ARP record's own `schema`, `record_id`, `integrity.hash_alg`, and `integrity.hash`, copied without redefining their ARP meaning.
-
-The executor also binds the proposal's `action` by SHA-256 over RFC 8785/JCS bytes.
-
-This is intentionally redundant across two layers of identity:
+At ARP revision `52e05903d6f1ce3dbc7fe3496b9c56bbb70180b0`:
 
 ```text
-ARP native identity
-  -> interpreted only by ARP
-
-exact transported artifact digest
-  -> interpreted only as "these are the bytes the executor says it consumed"
-
-action digest
-  -> lets a verifier correlate the execution claim to the exact proposed action
+V01 -> Tier 1 pass; receiver policy accept
+V05 -> Tier 1 pass; receiver policy modify
+V06 -> Tier 1 fail at signature step 2
 ```
 
-BoundaryAttest does not claim that SHA-256 is ARP's native record identity and does not replace ARP's SHA3-512 construction.
+The fixture carries those native records and a small copy of the upstream expected verdicts. Those expected verdicts are test metadata, not BoundaryAttest-generated ARP verification results.
 
-## Executor-owned attempt identity
+## Identity layers
 
-The external executor adds its own:
+Keep four identities separate:
 
-- `attempt_id`; and
-- `generation`.
+1. ARP native record identity, interpreted by ARP;
+2. exact transported artifact bytes consumed by the executor;
+3. canonical proposed-action identity;
+4. executor-owned attempt ID plus generation.
 
-That identity does not come from the ARP proposal because the execution attempt did not yet exist when the write-ahead commitment was created.
+A receipt for one attempt-generation pair must not settle another, even if proposal and output bytes are identical.
 
-A completion observation for attempt A MUST NOT settle attempt B, even when both consume the same ARP proposal and produce identical output bytes.
+## Verdict layers
 
-## Verification layering
-
-A relying party should perform two independent checks:
+A relying party should report at least:
 
 ```text
-ARP verifier
-  -> verifies the ARP record under ARP rules and trusted ARP key/history evidence
-
-BoundaryAttest verifier
-  -> verifies the external executor signature under an independently supplied executor key
-  -> checks the exact ARP artifact/action/attempt bindings
+native_arp_verification
+receiver_policy
+executor_signature
+cross_protocol_binding
+execution_evidence
 ```
 
-The BoundaryAttest receipt contains the executor's signed statement that its ARP Tier 1 check was `verified`. That statement is attributable to the executor. It is not a substitute for a relying party running ARP verification when independent verification matters.
+These are not aliases for one another.
 
-## History-control question
+Examples:
 
-Christopher Ryan Evans separately identified a stronger accountability problem: if one capable system exclusively controls its journal, artifacts, and signing infrastructure, it may be able to truncate, reconstruct, or selectively withhold history.
+```text
+V01:
+native ARP = pass
+receiver policy = accept
+executor signature = pass
+cross-protocol binding = pass
+execution evidence = executor_reported
 
-This probe does not pretend to solve that problem.
+V06:
+native ARP = fail at signature step 2
+receiver policy = not evaluated
+executor signature = pass
+cross-protocol binding = pass
+execution evidence = executor_reported
+```
 
-Potential follow-up experiments include:
+The V06 combination is intentionally valid as a test result: it demonstrates that a signed executor assertion may authentically refer to an ARP artifact that independently fails ARP verification.
 
-- an independently operated checkpoint that preserves hashes or exact copies of selected ARP evidence;
-- append-only transparency publication;
-- cross-party acknowledgment of received evidence; or
-- witness signatures over periodic journal heads.
+V05 provides the policy control:
 
-Those mechanisms would create separate preservation/witness claims. They should not be conflated with the executor's action claim.
+```text
+native ARP = pass
+receiver policy = modify
+executor signature = pass
+cross-protocol binding = pass
+```
 
-## Current test cases
+A positive binding result does not convert `modify` into `accept`.
 
-The fixture requires:
+## Exact expectations
 
-1. the external executor receipt to verify against the expected key;
-2. the receipt to bind the exact pinned ARP bytes;
-3. the native ARP identifiers copied into the receipt to match the pinned record;
-4. the proposed action digest to match;
-5. a different execution attempt to reject an otherwise valid receipt;
-6. an unknown outcome to remain unknown without an invented output; and
-7. a valid BoundaryAttest signature not to rescue incorrect cross-protocol bindings.
+Tests use explicit expected attempt IDs, generations and output objects. Shared synthetic defaults are intentionally avoided so the comparison always states which execution evidence is expected.
+
+## History completeness
+
+ARP's reservation mechanism and BoundaryAttest attempt binding address different questions. Neither establishes globally authorized exactly-once execution.
+
+Likewise, a valid authenticated journal prefix does not establish a complete history. Independent checkpointing/witnessing remains a separate experiment.
 
 ## Non-proofs
 
-A passing probe does not prove:
+A passing BoundaryAttest layer does not prove:
 
-- the ARP record's deliberation is truthful or complete;
-- ARP Tier 1 actually passed unless independently verified;
+- native ARP verification passed;
+- receiver policy accepted the action;
 - the executor was uncompromised;
-- the claimed external outcome equals the intended real-world effect;
-- the histories are complete;
-- an ARP journal entry was not withheld;
-- either project should adopt the other's envelope; or
-- either specification should be revised.
+- the claimed external effect actually occurred;
+- no other attempt occurred;
+- ARP history is complete;
+- an omitted journal suffix never existed; or
+- either project should change its core specification.
 
-The experiment is intended to falsify a narrow coexistence design before either project standardizes it.
+The experiment is intended to falsify a narrow coexistence design before standardization.
