@@ -12,15 +12,21 @@ import {
 
 type JsonRecord = Record<string, unknown>;
 export type ArpInteropResult = { ok: true } | { ok: false; reason: string };
+export type ArpFixtureCase = "V01" | "V05" | "V06";
+export type BoundaryAttestLayerReport = {
+  executor_signature: ArpInteropResult;
+  cross_protocol_binding: ArpInteropResult;
+  execution_evidence: "executor_reported" | "unknown" | "not_evaluated";
+};
 
 export const PROFILE_ID = "boundaryattest.arp-external-executor.v0.1";
 export const ACTION_TYPE = "arp.external_executor_observation";
 
-const FIXTURE_RECORD = resolve(
-  "examples",
-  "arp-external-executor-v0.1",
-  "arp-record-05.json",
-);
+const FIXTURE_RECORDS: Record<ArpFixtureCase, string> = {
+  V01: "arp-v01-record.json",
+  V05: "arp-v05-record.json",
+  V06: "arp-v06-record.json",
+};
 
 const OUTCOMES = ["succeeded", "failed", "unknown"] as const;
 
@@ -50,29 +56,22 @@ function parseArpRecord(bytes: Buffer): JsonRecord {
   return parsed;
 }
 
-export function loadPinnedArpRecordBytes(): Buffer {
-  return readFileSync(FIXTURE_RECORD);
-}
-
-export function syntheticExecution(
-  attemptId = "attempt-arp-external-A",
-  generation = "generation-1",
-): JsonRecord {
-  return { attempt_id: attemptId, generation };
-}
-
-export function syntheticOutput(): JsonRecord {
-  return {
-    executor_request_id: "req-arp-external-001",
-    observed_state: "completed",
-  };
+export function loadPinnedArpRecordBytes(caseId: ArpFixtureCase): Buffer {
+  return readFileSync(
+    resolve(
+      "examples",
+      "arp-external-executor-v0.1",
+      "native",
+      FIXTURE_RECORDS[caseId],
+    ),
+  );
 }
 
 export function createArpExecutorClaim(options: {
   arpRecordBytes: Buffer;
-  execution?: JsonRecord;
+  execution: JsonRecord;
   output?: JsonRecord;
-  outcome?: "succeeded" | "failed" | "unknown";
+  outcome: "succeeded" | "failed" | "unknown";
 }): JsonRecord {
   const proposal = parseArpRecord(options.arpRecordBytes);
   const integrity = proposal.integrity;
@@ -80,9 +79,19 @@ export function createArpExecutorClaim(options: {
     throw new Error("ARP fixture is missing integrity or action");
   }
 
-  const execution = options.execution ?? syntheticExecution();
-  const outcome = options.outcome ?? "succeeded";
-  const output = options.output ?? syntheticOutput();
+  if (
+    !isNonEmptyString(options.execution.attempt_id)
+    || !isNonEmptyString(options.execution.generation)
+  ) {
+    throw new Error("execution requires explicit attempt_id and generation");
+  }
+
+  if (options.outcome !== "unknown" && !isRecord(options.output)) {
+    throw new Error("known outcome requires explicit output");
+  }
+  if (options.outcome === "unknown" && options.output !== undefined) {
+    throw new Error("unknown outcome must not include output");
+  }
 
   const assertion: JsonRecord = {
     profile: PROFILE_ID,
@@ -94,23 +103,20 @@ export function createArpExecutorClaim(options: {
       artifact_digest: sha256Bytes(options.arpRecordBytes),
       artifact_representation: "exact_bytes",
     },
-    executor_checks: {
-      arp_tier1: "verified",
-    },
     action: {
       digest: sha256Jcs(proposal.action),
       representation: "rfc8785_jcs",
     },
     execution: {
-      attempt_id: execution.attempt_id,
-      generation: execution.generation,
+      attempt_id: options.execution.attempt_id,
+      generation: options.execution.generation,
     },
-    outcome,
+    outcome: options.outcome,
   };
 
-  if (outcome !== "unknown") {
+  if (options.outcome !== "unknown") {
     assertion.output = {
-      digest: sha256Jcs(output),
+      digest: sha256Jcs(options.output),
       representation: "rfc8785_jcs",
     };
   }
@@ -118,7 +124,7 @@ export function createArpExecutorClaim(options: {
   return {
     receipt_version: "0.2",
     receipt_role: "server_attested",
-    event_id: `arp-external:${String(execution.generation)}:${String(execution.attempt_id)}:${outcome}`,
+    event_id: `arp-external:${String(options.execution.generation)}:${String(options.execution.attempt_id)}:${options.outcome}`,
     timestamp: "2026-12-15T04:00:00.000Z",
     action_type: ACTION_TYPE,
     status: "recorded",
@@ -152,18 +158,14 @@ function validateExecutionBinding(value: unknown, expected: JsonRecord): string 
   return null;
 }
 
-export function validateArpExecutorReceipt(
+function validateBindings(
   receiptText: string,
-  independentlySuppliedPublicKeyPem: string,
   expected: {
     arpRecordBytes: Buffer;
-    execution?: JsonRecord;
+    execution: JsonRecord;
     output?: JsonRecord;
   },
 ): ArpInteropResult {
-  const signature = verifyInteropV02Receipt(receiptText, independentlySuppliedPublicKeyPem);
-  if (!signature.ok) return signature;
-
   let parsed: unknown;
   try {
     parsed = JSON.parse(receiptText);
@@ -187,6 +189,10 @@ export function validateArpExecutorReceipt(
   const assertion = claim.arp_executor_assertion;
   if (!isRecord(assertion) || assertion.profile !== PROFILE_ID) {
     return { ok: false, reason: "invalid_executor_claim" };
+  }
+
+  if (Object.prototype.hasOwnProperty.call(assertion, "executor_checks")) {
+    return { ok: false, reason: "native_arp_verdict_must_be_separate" };
   }
 
   const proposal = parseArpRecord(expected.arpRecordBytes);
@@ -215,11 +221,6 @@ export function validateArpExecutorReceipt(
     return { ok: false, reason: "arp_artifact_digest_mismatch" };
   }
 
-  const checks = assertion.executor_checks;
-  if (!isRecord(checks) || checks.arp_tier1 !== "verified") {
-    return { ok: false, reason: "invalid_executor_check_claim" };
-  }
-
   const action = assertion.action;
   if (
     !isRecord(action)
@@ -229,10 +230,7 @@ export function validateArpExecutorReceipt(
     return { ok: false, reason: "arp_action_digest_mismatch" };
   }
 
-  const executionError = validateExecutionBinding(
-    assertion.execution,
-    expected.execution ?? syntheticExecution(),
-  );
+  const executionError = validateExecutionBinding(assertion.execution, expected.execution);
   if (executionError) return { ok: false, reason: executionError };
 
   if (
@@ -246,17 +244,81 @@ export function validateArpExecutorReceipt(
     if (Object.prototype.hasOwnProperty.call(assertion, "output")) {
       return { ok: false, reason: "unknown_outcome_must_not_claim_output" };
     }
+    if (expected.output !== undefined) {
+      return { ok: false, reason: "unexpected_expected_output_for_unknown_outcome" };
+    }
     return { ok: true };
+  }
+
+  if (!isRecord(expected.output)) {
+    return { ok: false, reason: "missing_expected_output" };
   }
 
   const output = assertion.output;
   if (
     !isRecord(output)
     || output.representation !== "rfc8785_jcs"
-    || output.digest !== sha256Jcs(expected.output ?? syntheticOutput())
+    || output.digest !== sha256Jcs(expected.output)
   ) {
     return { ok: false, reason: "output_digest_mismatch" };
   }
 
   return { ok: true };
+}
+
+export function inspectArpExecutorReceiptLayers(
+  receiptText: string,
+  independentlySuppliedPublicKeyPem: string,
+  expected: {
+    arpRecordBytes: Buffer;
+    execution: JsonRecord;
+    output?: JsonRecord;
+  },
+): BoundaryAttestLayerReport {
+  const signature = verifyInteropV02Receipt(receiptText, independentlySuppliedPublicKeyPem);
+  if (!signature.ok) {
+    return {
+      executor_signature: signature,
+      cross_protocol_binding: { ok: false, reason: "not_evaluated" },
+      execution_evidence: "not_evaluated",
+    };
+  }
+
+  const binding = validateBindings(receiptText, expected);
+  if (!binding.ok) {
+    return {
+      executor_signature: { ok: true },
+      cross_protocol_binding: binding,
+      execution_evidence: "not_evaluated",
+    };
+  }
+
+  const parsed = JSON.parse(receiptText) as JsonRecord;
+  const claim = parsed.claim as JsonRecord;
+  const assertion = claim.arp_executor_assertion as JsonRecord;
+
+  return {
+    executor_signature: { ok: true },
+    cross_protocol_binding: { ok: true },
+    execution_evidence:
+      assertion.outcome === "unknown" ? "unknown" : "executor_reported",
+  };
+}
+
+export function validateArpExecutorReceipt(
+  receiptText: string,
+  independentlySuppliedPublicKeyPem: string,
+  expected: {
+    arpRecordBytes: Buffer;
+    execution: JsonRecord;
+    output?: JsonRecord;
+  },
+): ArpInteropResult {
+  const layers = inspectArpExecutorReceiptLayers(
+    receiptText,
+    independentlySuppliedPublicKeyPem,
+    expected,
+  );
+  if (!layers.executor_signature.ok) return layers.executor_signature;
+  return layers.cross_protocol_binding;
 }
