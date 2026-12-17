@@ -79,21 +79,19 @@ const missingOutcomeClaim = probe.createArpExecutorClaim({
   execution: { attempt_id: "A", generation: "1" },
   output: { result: "x" },
 });
-const missingOutcomeReceipt = probe.createArpExecutorReceipt(
-  missingOutcomeClaim,
-  signing.privateKey,
-  signing.publicKey,
+assert.throws(
+  () =>
+    probe.createArpExecutorReceipt(
+      missingOutcomeClaim,
+      signing.privateKey,
+      signing.publicKey,
+    ),
+  /unsupported non-JSON value \(undefined\)/,
 );
-const missingOutcomeResult = probe.validateArpExecutorReceipt(
-  JSON.stringify(missingOutcomeReceipt),
-  signing.publicKey,
-  {
-    arpRecordBytes: bytes.V01,
-    execution: { attempt_id: "A", generation: "1" },
-    output: { result: "x" },
-  },
-);
-assert.deepEqual(missingOutcomeResult, { ok: false, reason: "invalid_outcome" });
+const missingOutcomeResult = {
+  constructor_accepted: true,
+  signing_rejected: "jcs_undefined_outcome",
+};
 assert.throws(
   () =>
     probe.createArpExecutorClaim({
@@ -180,10 +178,7 @@ console.log(
       layers: layerResults,
       attempts,
       comparisons,
-      missing_outcome_runtime_control: {
-        constructor_accepted: true,
-        validator_result: missingOutcomeResult,
-      },
+      missing_outcome_runtime_control: missingOutcomeResult,
       observation:
         "attempt binding identifies the claimed tuple; authorization/count limits remain separate policy",
     },
