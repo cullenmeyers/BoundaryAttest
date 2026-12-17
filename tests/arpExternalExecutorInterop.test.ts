@@ -143,6 +143,20 @@ test("V05: native integrity may pass while receiver policy requires modification
   );
 });
 
+test("claim construction rejects a missing or invalid outcome before signing", () => {
+  const arpRecordBytes = loadPinnedArpRecordBytes("V01");
+  assert.throws(
+    () =>
+      createArpExecutorClaim({
+        arpRecordBytes,
+        execution: V01_EXECUTION,
+        output: V01_OUTPUT,
+        outcome: undefined as unknown as "succeeded",
+      }),
+    /outcome must be succeeded, failed, or unknown/,
+  );
+});
+
 test("changed ARP bytes fail cross-protocol binding even with a valid executor signature", () => {
   const keyPair = keys();
   const arpRecordBytes = loadPinnedArpRecordBytes("V01");
