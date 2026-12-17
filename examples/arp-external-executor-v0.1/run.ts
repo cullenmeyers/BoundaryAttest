@@ -86,6 +86,10 @@ export function createArpExecutorClaim(options: {
     throw new Error("execution requires explicit attempt_id and generation");
   }
 
+  if (!(OUTCOMES as readonly unknown[]).includes(options.outcome)) {
+    throw new Error("outcome must be succeeded, failed, or unknown");
+  }
+
   if (options.outcome !== "unknown" && !isRecord(options.output)) {
     throw new Error("known outcome requires explicit output");
   }
