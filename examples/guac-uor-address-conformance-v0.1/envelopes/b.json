@@ -1,0 +1,6 @@
+{
+  "envelope_id": "env-b",
+  "record_base64": "eyJldmlkZW5jZSI6InNib20xIiwidmVyZGljdCI6InBhc3MifQ==",
+  "transport": "beta",
+  "note": "different envelope metadata"
+}
