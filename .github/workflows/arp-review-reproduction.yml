@@ -1,0 +1,62 @@
+name: ARP review reproduction
+
+on:
+  push:
+    branches:
+      - arp-review-reproduction-2026-12-17
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reproduce:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out BoundaryAttest revised pin
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Assert BoundaryAttest pin
+        run: test "$(git rev-parse HEAD)" = "c1578dfe01791c90c64ccbefa30d053ed528fe39" || test "$(git rev-parse HEAD^)" = "c1578dfe01791c90c64ccbefa30d053ed528fe39"
+
+      - name: Check out pinned ARP source
+        uses: actions/checkout@v4
+        with:
+          repository: sqrrl-lab/Agent-Reasoning-Provenance_ARP_Hyperion_CoRI
+          ref: 52e05903d6f1ce3dbc7fe3496b9c56bbb70180b0
+          path: arp
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: arp/reference/requirements.txt
+
+      - name: Install and build BoundaryAttest
+        run: |
+          npm ci
+          npm run build
+
+      - name: Install pinned ARP reference
+        run: |
+          python -m pip install --require-hashes -r arp/reference/requirements.txt
+          python -m pip install --no-deps ./arp/reference
+          python -m pip check
+
+      - name: Reproduce native ARP verification and claim_once
+        run: python reproduction/arp-review-2026-12-17/arp_native.py
+
+      - name: Reproduce revised BoundaryAttest layer and attempt grid
+        run: node reproduction/arp-review-2026-12-17/ba_revised.mjs
+
+      - name: Run BoundaryAttest tests
+        run: npm test
