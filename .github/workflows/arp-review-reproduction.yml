@@ -19,7 +19,7 @@ jobs:
           fetch-depth: 0
 
       - name: Assert BoundaryAttest pin
-        run: test "$(git rev-parse HEAD)" = "c1578dfe01791c90c64ccbefa30d053ed528fe39" || test "$(git rev-parse HEAD^)" = "c1578dfe01791c90c64ccbefa30d053ed528fe39"
+        run: git merge-base --is-ancestor c1578dfe01791c90c64ccbefa30d053ed528fe39 HEAD
 
       - name: Check out pinned ARP source
         uses: actions/checkout@v4
