@@ -70,16 +70,30 @@ for (const id of ["V01", "V05", "V06"]) {
   layerResults[id] = layers;
 }
 
-// Revised API controls: omitted defaults are now rejected instead of being
-// silently supplied by the fixture.
-assert.throws(
-  () =>
-    probe.createArpExecutorClaim({
-      arpRecordBytes: bytes.V01,
-      execution: { attempt_id: "A", generation: "1" },
-      output: { result: "x" },
-    }),
+// Revised API control discovered during reproduction:
+// the TypeScript type requires outcome, but the runtime constructor still
+// accepts an omitted outcome when output is present. The later validator
+// correctly rejects the resulting claim as invalid_outcome.
+const missingOutcomeClaim = probe.createArpExecutorClaim({
+  arpRecordBytes: bytes.V01,
+  execution: { attempt_id: "A", generation: "1" },
+  output: { result: "x" },
+});
+const missingOutcomeReceipt = probe.createArpExecutorReceipt(
+  missingOutcomeClaim,
+  signing.privateKey,
+  signing.publicKey,
 );
+const missingOutcomeResult = probe.validateArpExecutorReceipt(
+  JSON.stringify(missingOutcomeReceipt),
+  signing.publicKey,
+  {
+    arpRecordBytes: bytes.V01,
+    execution: { attempt_id: "A", generation: "1" },
+    output: { result: "x" },
+  },
+);
+assert.deepEqual(missingOutcomeResult, { ok: false, reason: "invalid_outcome" });
 assert.throws(
   () =>
     probe.createArpExecutorClaim({
@@ -166,6 +180,10 @@ console.log(
       layers: layerResults,
       attempts,
       comparisons,
+      missing_outcome_runtime_control: {
+        constructor_accepted: true,
+        validator_result: missingOutcomeResult,
+      },
       observation:
         "attempt binding identifies the claimed tuple; authorization/count limits remain separate policy",
     },
