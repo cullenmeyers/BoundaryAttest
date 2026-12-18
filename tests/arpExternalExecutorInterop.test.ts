@@ -143,7 +143,7 @@ test("V05: native integrity may pass while receiver policy requires modification
   );
 });
 
-test("claim construction rejects a missing or invalid outcome before signing", () => {
+test("claim construction rejects a missing outcome before signing", () => {
   const arpRecordBytes = loadPinnedArpRecordBytes("V01");
   assert.throws(
     () =>
@@ -152,6 +152,20 @@ test("claim construction rejects a missing or invalid outcome before signing", (
         execution: V01_EXECUTION,
         output: V01_OUTPUT,
         outcome: undefined as unknown as "succeeded",
+      }),
+    /outcome must be succeeded, failed, or unknown/,
+  );
+});
+
+test("claim construction rejects an unsupported outcome string before signing", () => {
+  const arpRecordBytes = loadPinnedArpRecordBytes("V01");
+  assert.throws(
+    () =>
+      createArpExecutorClaim({
+        arpRecordBytes,
+        execution: V01_EXECUTION,
+        output: V01_OUTPUT,
+        outcome: "completed" as unknown as "succeeded",
       }),
     /outcome must be succeeded, failed, or unknown/,
   );
