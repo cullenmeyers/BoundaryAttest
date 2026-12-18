@@ -18,8 +18,13 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Assert BoundaryAttest pin
-        run: git merge-base --is-ancestor c1578dfe01791c90c64ccbefa30d053ed528fe39 HEAD
+      - name: Assert BoundaryAttest implementation source matches pinned baseline
+        run: |
+          BASELINE=c1578dfe01791c90c64ccbefa30d053ed528fe39
+          git merge-base --is-ancestor "$BASELINE" HEAD
+          git diff --exit-code "$BASELINE" HEAD -- . \
+            ':(exclude).github/workflows/arp-review-reproduction.yml' \
+            ':(exclude)reproduction/arp-review-2026-12-17/**'
 
       - name: Check out pinned ARP source
         uses: actions/checkout@v4
