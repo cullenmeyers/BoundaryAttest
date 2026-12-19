@@ -1,0 +1,46 @@
+name: GUAC UOR graph identity contract
+
+on:
+  pull_request:
+    paths:
+      - "examples/guac-uor-graph-identity-v0.1/**"
+      - ".github/workflows/guac-uor-graph-identity.yml"
+  push:
+    branches:
+      - guac-uor-graph-identity-v0.1
+    paths:
+      - "examples/guac-uor-graph-identity-v0.1/**"
+      - ".github/workflows/guac-uor-graph-identity.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  graph-identity:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out BoundaryAttest
+        uses: actions/checkout@v4
+
+      - name: Check out pinned GUAC source
+        uses: actions/checkout@v4
+        with:
+          repository: guacsec/guac
+          ref: a898815dd9bdf715e313b9b6cf82a46af60fe787
+          path: examples/guac-uor-graph-identity-v0.1/_guac
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.27.x"
+          cache: false
+
+      - name: Show toolchains
+        run: |
+          go version
+          rustc --version
+          cargo --version
+
+      - name: Run graph identity contract
+        run: bash examples/guac-uor-graph-identity-v0.1/verify.sh
