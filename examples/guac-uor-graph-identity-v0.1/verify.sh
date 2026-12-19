@@ -25,4 +25,4 @@ if [[ "$UOR_ADDRESS" != sha256:* ]]; then
   exit 4
 fi
 
-go run . "$UOR_ADDRESS"
+go run -mod=mod . "$UOR_ADDRESS"
