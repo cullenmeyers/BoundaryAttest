@@ -1,8 +1,14 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import {
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -11,34 +17,38 @@ const fixture = JSON.parse(readFileSync(resolve(here, "vectors.json"), "utf8"));
 const sha256 = (bytes) =>
   "sha256:" + createHash("sha256").update(bytes).digest("hex");
 
+const runUor = (paths) => {
+  const stdout = execFileSync(
+    "cargo",
+    [
+      "run",
+      "--quiet",
+      "--manifest-path",
+      resolve(here, "uor-runner", "Cargo.toml"),
+      "--",
+      ...paths,
+    ],
+    { encoding: "utf8" },
+  );
+
+  return new Map(
+    stdout
+      .trim()
+      .split("\n")
+      .filter(Boolean)
+      .map((line) => {
+        const tab = line.indexOf("\t");
+        return [line.slice(0, tab), line.slice(tab + 1)];
+      }),
+  );
+};
+
 const uorVectors = fixture.vectors.filter(
   (vector) => vector.realization.id === "uor-json-jcs-nfc",
 );
 
 const inputPaths = uorVectors.map((vector) => resolve(here, vector.input));
-const stdout = execFileSync(
-  "cargo",
-  [
-    "run",
-    "--quiet",
-    "--manifest-path",
-    resolve(here, "uor-runner", "Cargo.toml"),
-    "--",
-    ...inputPaths,
-  ],
-  { encoding: "utf8" },
-);
-
-const uorResults = new Map(
-  stdout
-    .trim()
-    .split("\n")
-    .filter(Boolean)
-    .map((line) => {
-      const tab = line.indexOf("\t");
-      return [line.slice(0, tab), line.slice(tab + 1)];
-    }),
-);
+const uorResults = runUor(inputPaths);
 
 for (const vector of fixture.vectors) {
   const path = resolve(here, vector.input);
@@ -91,17 +101,38 @@ assert.notDeepEqual(canonical.realization, rawAlias.realization);
 assert.notEqual(canonical.equivalence_class, rawAlias.equivalence_class);
 
 const recordBytes = readFileSync(resolve(here, canonical.input));
-for (const envelopePath of fixture.envelope_invariance.envelopes) {
-  const envelope = JSON.parse(
-    readFileSync(resolve(here, envelopePath), "utf8"),
-  );
-  const embedded = Buffer.from(envelope.record_base64, "base64");
-  assert.deepEqual(
-    embedded,
-    recordBytes,
-    envelopePath + ": embedded record bytes changed",
-  );
+const temp = mkdtempSync(join(tmpdir(), "boundaryattest-uor-envelope-"));
+try {
+  const decodedPaths = [];
+
+  for (const [index, envelopePath] of fixture.envelope_invariance.envelopes.entries()) {
+    const envelope = JSON.parse(
+      readFileSync(resolve(here, envelopePath), "utf8"),
+    );
+    const embedded = Buffer.from(envelope.record_base64, "base64");
+    assert.deepEqual(
+      embedded,
+      recordBytes,
+      envelopePath + ": embedded record bytes changed",
+    );
+
+    const decodedPath = join(temp, `record-${index}.json`);
+    writeFileSync(decodedPath, embedded);
+    decodedPaths.push(decodedPath);
+  }
+
+  const decodedAddresses = runUor(decodedPaths);
+  for (const decodedPath of decodedPaths) {
+    assert.equal(
+      decodedAddresses.get(decodedPath),
+      canonical.expected_address,
+      decodedPath + ": recomputed envelope record address changed",
+    );
+  }
+} finally {
+  rmSync(temp, { recursive: true, force: true });
 }
+
 assert.equal(
   canonical.expected_address,
   fixture.envelope_invariance.expected_address,
@@ -122,6 +153,7 @@ console.log(
         "literal/escaped/NFD Unicode converge under NFC",
         "same digest label under different realization/version is not interchangeable identity",
         "envelope changes do not change record identity",
+        "decoded envelope record bytes recompute to the expected UOR address",
       ],
     },
     null,
