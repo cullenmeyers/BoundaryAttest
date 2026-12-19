@@ -7,7 +7,16 @@ This fixture tests one narrow interoperability question raised in
 > structure without collapsing Probity's `not_established` state into
 > `PASSED` or `FAILED`?
 
-The answer under test is:
+The first version of the experiment tried:
+
+```text
+supported       -> PASSED
+contradicted    -> FAILED
+not_established -> no ordinary VSA
+```
+
+Independent review showed that this direct rule is necessary but not sufficient.
+The safe conclusion of the current experiment is now:
 
 ```text
 Probity native decision
@@ -15,11 +24,10 @@ Probity native decision
           |
           v
 derived Probity verification-summary predicate
-  preserves the native three-state result
-          |
-          +--> supported     -> ordinary VSA projection may say PASSED
-          +--> contradicted  -> ordinary VSA projection may say FAILED
-          '--> not_established -> NO ordinary VSA projection
+  preserves the native result
+
+ordinary VSA projection
+  -> blocked for all three states in this experiment
 ```
 
 This is an experimental semantic mapping only. It does not change
@@ -42,31 +50,52 @@ Sources:
 - `contradicted.json`: ADK user-response control where the event is observed.
 - `not-established.json`: ADK user-response control where observation coverage is unavailable.
 
-## Why a separate derived type
+## Why ordinary VSA projection is blocked
 
-SLSA VSA v1 requires `verificationResult` to be `PASSED` or `FAILED`.
-Its parsing rules also require consumers to ignore unrecognized fields.
+SLSA VSA v1 requires `verificationResult` to be `PASSED` or `FAILED`, and
+stock consumers may ignore unknown extension fields.
 
-Therefore this is unsafe:
+Independent review found three additional upgrade paths:
+
+1. **Claim-to-subject binding gap.** The native Probity decision names its
+   case/claim/scope but does not itself bind the result to the caller-supplied
+   VSA artifact digest. A supported decision for one claim can therefore be
+   attached to the same VSA subject used by a different unresolved claim.
+2. **Stale-positive gap.** Emitting no VSA for a later `not_established`
+   result does not supersede or revoke an older `PASSED` VSA for the same
+   subject.
+3. **Derived-label consistency gap.** A projector that trusts only the derived
+   `verificationResult` can emit `PASSED` after that label is changed even
+   when the preserved reason/checks still describe an unresolved native result.
+
+A future ordinary VSA projection therefore needs, at minimum:
 
 ```text
-verificationResult = PASSED
-custom extension = not_established
+native claim -> subject binding
++ lifecycle/currentness or supersession semantics
++ re-derivation/consistency from the exact pinned native decision bytes
 ```
 
-A stock VSA consumer may ignore the custom field and accept the object.
+## Negative-control projector
 
-The fixture instead gives the derived predicate its own predicate type and keeps
-Probity's result directly in `verificationResult`. A normal VSA is created
-only after the Probity result is fully resolved.
+`projectResolvedSummaryToVsaUnsafe()` remains in the fixture only to reproduce
+the unsafe paths mechanically. It is not an approved mapping.
 
-## Four required vectors
+`projectResolvedSummaryToVsa()` is the safe conclusion of this experiment and
+currently returns no ordinary VSA.
 
-1. `supported` -> derived type + eligible `PASSED` VSA.
-2. `contradicted` -> derived type + eligible `FAILED` VSA.
-3. `not_established` -> derived type only; no VSA.
-4. Demonstrate that an unknown VSA extension cannot safely override a stock
-   consumer's binary `PASSED` interpretation.
+## Regression vectors
+
+The test suite now covers:
+
+1. supported remains a native supported result, with ordinary VSA blocked;
+2. contradicted remains a native contradicted result, with ordinary VSA blocked;
+3. not_established remains first-class, with ordinary VSA blocked;
+4. unknown extension + PASSED remains unsafe for stock consumers;
+5. cross-claim/same-subject binding can create a false-positive PASSED;
+6. an older PASSED remains visible after a later unresolved result; and
+7. a mislabelled derived result can project PASSED unless checked against the
+   exact pinned native decision.
 
 Run through the repository test suite:
 
