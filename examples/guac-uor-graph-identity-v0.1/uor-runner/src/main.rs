@@ -22,7 +22,7 @@ fn main() {
     match address_sha256(&bytes) {
         Ok(outcome) => println!("{path}\t{}", outcome.address),
         Err(error) => {
-            eprintln!("addressing rejected {path}: {error}");
+            eprintln!("addressing rejected {path}: {error:?}");
             process::exit(4);
         }
     }
