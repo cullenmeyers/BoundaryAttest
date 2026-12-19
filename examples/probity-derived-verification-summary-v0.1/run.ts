@@ -98,7 +98,49 @@ export function createDerivedProbitySummary(
   };
 }
 
-export function projectResolvedSummaryToVsa(
+export function derivedMatchesNativeDecision(
+  derived: JsonRecord,
+  nativeDecisionText: string,
+): boolean {
+  if (
+    derived.predicateType !== DERIVED_PREDICATE_TYPE
+    || !isRecord(derived.predicate)
+  ) {
+    return false;
+  }
+
+  let decision: JsonRecord;
+  try {
+    decision = parseProbityDecision(nativeDecisionText);
+  } catch {
+    return false;
+  }
+
+  const predicate = derived.predicate;
+  if (!isRecord(predicate.probityDecision) || !isRecord(predicate.policy)) {
+    return false;
+  }
+  const native = predicate.probityDecision;
+  const nativeDigest = native.digest;
+  const policyDigest = predicate.policy.digest;
+  if (!isRecord(nativeDigest) || !isRecord(policyDigest)) {
+    return false;
+  }
+
+  return predicate.verificationResult === decision.decision
+    && nativeDigest.sha256 === sha256Bytes(nativeDecisionText)
+    && native.schemaVersion === decision.schema_version
+    && native.caseId === decision.case_id
+    && native.claimType === decision.claim_type
+    && native.reason === decision.reason
+    && JSON.stringify(native.checks) === JSON.stringify(decision.checks)
+    && policyDigest.sha256 === decision.policy_sha256;
+}
+
+// Intentionally unsafe negative-control projector. It demonstrates why copying a
+// derived binary-looking label into an ordinary VSA is insufficient. Production
+// code must not treat this helper as an approved mapping.
+export function projectResolvedSummaryToVsaUnsafe(
   derived: JsonRecord,
 ): JsonRecord | null {
   if (derived.predicateType !== DERIVED_PREDICATE_TYPE || !isRecord(derived.predicate)) {
@@ -126,6 +168,18 @@ export function projectResolvedSummaryToVsa(
         : ["FAILED"],
     },
   };
+}
+
+// Safe conclusion of this experiment: no ordinary VSA projection is emitted yet.
+// A future projection needs native claim-to-subject binding, lifecycle/currentness
+// semantics, and consistency re-derivation from the exact pinned native decision.
+export function projectResolvedSummaryToVsa(
+  derived: JsonRecord,
+): JsonRecord | null {
+  if (derived.predicateType !== DERIVED_PREDICATE_TYPE || !isRecord(derived.predicate)) {
+    throw new Error("invalid_derived_summary");
+  }
+  return null;
 }
 
 export function stockVsaConsumerAccepts(statement: JsonRecord): boolean {
