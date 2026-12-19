@@ -19,19 +19,24 @@ uncertainty into a binary outcome.
 
 ## VSA relationship
 
-Reuse VSA-shaped fields where the meaning matches:
+The initial experiment tested whether resolved Probity results could project to
+ordinary SLSA VSA while `not_established` emitted nothing.
 
-- statement `subject`;
-- `verifier`;
-- `timeVerified`;
-- `resourceUri`;
-- `policy`.
+That direct mapping is now rejected by this draft.
 
-Do not use an extension field to carry `not_established` inside an otherwise
-ordinary VSA. A conforming VSA consumer may ignore that extension and only test
-whether `verificationResult == PASSED`.
+Independent review found that `not_established -> no VSA` prevents one direct
+upgrade but does not prevent three other positive-upgrade paths:
 
-The experimental derived predicate therefore allows:
+1. **Claim-to-subject binding.** The pinned native Probity decision does not
+   contain an artifact digest that establishes that its claim is the claim about
+   the caller-supplied VSA `subject`.
+2. **Lifecycle/currentness.** Silence on a later unresolved result does not
+   revoke or supersede an older `PASSED` VSA that a consumer may still find.
+3. **Derived-record consistency.** A projector that trusts a mutable derived
+   `verificationResult` can emit `PASSED` even when the preserved native
+   reason/checks still describe unresolved observation coverage.
+
+The experimental derived predicate therefore continues to preserve:
 
 ```text
 verificationResult =
@@ -40,23 +45,44 @@ verificationResult =
   not_established
 ```
 
-An ordinary VSA projection is allowed only for resolved results:
+but the current safe projection rule is:
 
 ```text
-supported    -> PASSED
-contradicted -> FAILED
-not_established -> no VSA
+supported       -> no ordinary VSA yet
+contradicted    -> no ordinary VSA yet
+not_established -> no ordinary VSA
 ```
 
-This mapping is intentionally specific to Probity. It does not collapse the
-generic BoundaryAttest verification-record draft's finer per-check states such
-as `unresolved`, `not_run`, or `evidence_unavailable`.
+A future ordinary VSA projection requires all of the following to be established
+rather than inferred:
+
+```text
+native claim -> exact subject binding
+claim lifecycle/currentness or supersession
+exact native-decision consistency/re-derivation
+```
+
+The fixture retains an explicitly named unsafe projector only as a negative
+control so these failure modes remain regression-tested.
+
+## Native-decision consistency
+
+The derived summary carries the SHA-256 of the exact native Probity decision
+text plus the native schema version, case ID, claim type, reason, checks, and
+policy digest.
+
+The experiment now checks those fields back against the exact pinned native
+decision before treating the derived record as internally consistent.
+
+That consistency check still does **not** solve subject binding or lifecycle
+semantics, so it is necessary but not sufficient for VSA projection.
 
 ## Carrier deferred
 
 This experiment tests semantic loss before selecting a carrier. A later
 experiment may place the derived statement in DSSE or another signed carrier,
-but signature mechanics should not decide the result vocabulary.
+but signature mechanics should not decide the result vocabulary or repair a
+missing semantic binding.
 
 ## Non-proofs
 
@@ -64,6 +90,9 @@ A derived signed summary would establish attribution and integrity of the
 signer's statement. It would not establish that:
 
 - the underlying evidence is true or complete;
+- the caller-supplied subject is natively bound to the Probity claim unless that
+  binding is separately established;
+- an older positive statement has been superseded;
 - the signer chose an appropriate policy;
 - the verifier implementation was uncompromised;
 - a `supported` result is globally authoritative; or
