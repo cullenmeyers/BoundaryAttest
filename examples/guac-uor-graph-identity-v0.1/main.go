@@ -23,14 +23,26 @@ type identityKey struct {
 	Address     string `json:"address"`
 }
 
-type provenance struct {
-	EnvelopeSHA256 string `json:"envelope_sha256"`
-	Signer         string `json:"signer"`
+type provenanceInput struct {
+	EnvelopeSHA256 string
+	Signer         string
+}
+
+type provenanceRecord struct {
+	EnvelopeSHA256 string
+	Signer         string
+	RelayPaths     map[string]bool
+}
+
+type provenanceView struct {
+	EnvelopeSHA256 string   `json:"envelope_sha256"`
+	Signer         string   `json:"signer"`
+	RelayPaths     []string `json:"relay_paths"`
 }
 
 type node struct {
 	Identity   identityKey
-	Provenance map[string]provenance
+	Provenance map[string]*provenanceRecord
 }
 
 type referenceGraph struct {
@@ -44,8 +56,8 @@ type envelope struct {
 }
 
 type nodeView struct {
-	Identity   identityKey   `json:"identity"`
-	Provenance []provenance `json:"provenance"`
+	Identity   identityKey      `json:"identity"`
+	Provenance []provenanceView `json:"provenance"`
 }
 
 func require(condition bool, format string, args ...any) {
@@ -73,7 +85,7 @@ func bareDigest(address string) string {
 	return strings.TrimPrefix(address, prefix)
 }
 
-func loadEnvelope(path string) (envelope, []byte, provenance) {
+func loadEnvelope(path string) (envelope, []byte, provenanceInput) {
 	raw := mustRead(path)
 	var env envelope
 	err := json.Unmarshal(raw, &env)
@@ -84,7 +96,7 @@ func loadEnvelope(path string) (envelope, []byte, provenance) {
 	record, err := base64.StdEncoding.DecodeString(env.RecordBase64)
 	require(err == nil, "decode %s record bytes: %v", path, err)
 
-	return env, record, provenance{
+	return env, record, provenanceInput{
 		EnvelopeSHA256: "sha256:" + sha256Hex(raw),
 		Signer:         env.Signer,
 	}
@@ -94,20 +106,49 @@ func newReferenceGraph() *referenceGraph {
 	return &referenceGraph{nodes: make(map[identityKey]*node)}
 }
 
-func provenanceKey(p provenance) string {
-	return p.EnvelopeSHA256 + "|" + p.Signer
+// The evidence-object identity is the exact envelope digest. Signer and relay
+// metadata describe that evidence object but do not create a second provenance
+// object for a retry or forwarded copy of the same exact envelope.
+func provenanceKey(p provenanceInput) string {
+	return p.EnvelopeSHA256
 }
 
-func (g *referenceGraph) ingest(id identityKey, p provenance) {
+func (g *referenceGraph) ingest(id identityKey, p provenanceInput, relayPath string) {
+	require(relayPath != "", "relay path must be explicit")
+
 	n, ok := g.nodes[id]
 	if !ok {
 		n = &node{
 			Identity:   id,
-			Provenance: make(map[string]provenance),
+			Provenance: make(map[string]*provenanceRecord),
 		}
 		g.nodes[id] = n
 	}
-	n.Provenance[provenanceKey(p)] = p
+
+	key := provenanceKey(p)
+	record, ok := n.Provenance[key]
+	if !ok {
+		record = &provenanceRecord{
+			EnvelopeSHA256: p.EnvelopeSHA256,
+			Signer:         p.Signer,
+			RelayPaths:     make(map[string]bool),
+		}
+		n.Provenance[key] = record
+	} else {
+		require(record.Signer == p.Signer,
+			"same envelope digest arrived with conflicting signer metadata")
+	}
+
+	record.RelayPaths[relayPath] = true
+}
+
+func relayPathsSorted(paths map[string]bool) []string {
+	out := make([]string, 0, len(paths))
+	for path := range paths {
+		out = append(out, path)
+	}
+	sort.Strings(out)
+	return out
 }
 
 func (g *referenceGraph) queryBareDigest(digest string) []nodeView {
@@ -116,16 +157,19 @@ func (g *referenceGraph) queryBareDigest(digest string) []nodeView {
 		if bareDigest(id.Address) != strings.ToLower(digest) {
 			continue
 		}
-		var provenanceRows []provenance
+
+		var provenanceRows []provenanceView
 		for _, p := range n.Provenance {
-			provenanceRows = append(provenanceRows, p)
+			provenanceRows = append(provenanceRows, provenanceView{
+				EnvelopeSHA256: p.EnvelopeSHA256,
+				Signer:         p.Signer,
+				RelayPaths:     relayPathsSorted(p.RelayPaths),
+			})
 		}
 		sort.Slice(provenanceRows, func(i, j int) bool {
-			if provenanceRows[i].EnvelopeSHA256 != provenanceRows[j].EnvelopeSHA256 {
-				return provenanceRows[i].EnvelopeSHA256 < provenanceRows[j].EnvelopeSHA256
-			}
-			return provenanceRows[i].Signer < provenanceRows[j].Signer
+			return provenanceRows[i].EnvelopeSHA256 < provenanceRows[j].EnvelopeSHA256
 		})
+
 		out = append(out, nodeView{Identity: id, Provenance: provenanceRows})
 	}
 	sort.Slice(out, func(i, j int) bool {
@@ -207,23 +251,37 @@ func main() {
 		Address:     "sha256:" + rawDigest,
 	}
 
-	// Same exact evidence twice: identity and provenance are both idempotent.
-	graph.ingest(uorIdentity, provenanceA)
-	graph.ingest(uorIdentity, provenanceA)
+	// Same exact evidence twice through the same relay: identity, provenance,
+	// and delivery-path cardinality are all idempotent.
+	graph.ingest(uorIdentity, provenanceA, "relay-a")
+	graph.ingest(uorIdentity, provenanceA, "relay-a")
 	require(len(graph.nodes) == 1, "duplicate same-tuple ingest split identity")
 	require(len(graph.nodes[uorIdentity].Provenance) == 1,
 		"duplicate same-envelope ingest split provenance")
+	recordAState := graph.nodes[uorIdentity].Provenance[provenanceA.EnvelopeSHA256]
+	require(len(recordAState.RelayPaths) == 1,
+		"retry through the same relay inflated relay-path cardinality")
+
+	// Same exact envelope through a second relay: still one evidence/provenance
+	// object, but transport history accumulates separately.
+	graph.ingest(uorIdentity, provenanceA, "relay-b")
+	require(len(graph.nodes[uorIdentity].Provenance) == 1,
+		"same envelope through a second relay created duplicate provenance")
+	require(len(recordAState.RelayPaths) == 2,
+		"second relay path was not preserved")
+	require(recordAState.RelayPaths["relay-a"] && recordAState.RelayPaths["relay-b"],
+		"relay read-back must preserve both relay-a and relay-b")
 
 	// Same identity through a distinct envelope/signer: identity converges,
-	// history accumulates.
-	graph.ingest(uorIdentity, provenanceB)
+	// evidence history accumulates as a second provenance object.
+	graph.ingest(uorIdentity, provenanceB, "relay-b")
 	require(len(graph.nodes) == 1, "different envelope split the same identity tuple")
 	require(len(graph.nodes[uorIdentity].Provenance) == 2,
 		"distinct envelope provenance was dropped")
 
 	// Same literal SHA-256 value under a different realization/version must stay
 	// a different identity.
-	graph.ingest(rawIdentity, provenanceA)
+	graph.ingest(rawIdentity, provenanceA, "relay-a")
 	require(len(graph.nodes) == 2,
 		"different realization/version tuple collapsed into the UOR identity")
 
@@ -243,11 +301,12 @@ func main() {
 		"uor_address":                   uorAddress,
 		"current_guac_negative_control": guacNegative,
 		"reference_contract": map[string]any{
-			"identity_node_count": len(graph.nodes),
-			"bare_digest_count":   len(readBack),
-			"nodes":               readBack,
-			"identity_converges":  true,
-			"history_accumulates": true,
+			"identity_node_count":       len(graph.nodes),
+			"bare_digest_count":         len(readBack),
+			"nodes":                     readBack,
+			"identity_converges":        true,
+			"provenance_deduplicates":   true,
+			"relay_history_accumulates": true,
 		},
 	}
 
