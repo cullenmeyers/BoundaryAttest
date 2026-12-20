@@ -43,37 +43,63 @@ different tuple
 
 The envelope is not part of record identity.
 
-## Provenance rule under test
+## Provenance and relay rule under test
 
 ```text
-same identity + same exact envelope ingested twice
+same identity + same exact envelope ingested twice through the same relay
 -> one identity node
 -> one provenance record
+-> one relay-path observation
+
+same identity + same exact envelope through relay A and relay B
+-> one identity node
+-> one provenance record keyed by envelope digest
+-> two relay-path observations
 
 same identity + envelope A / signer A + envelope B / signer B
 -> one identity node
 -> two provenance records
 ```
 
+The evidence-object identity is the exact envelope digest. Signer metadata belongs
+to that provenance object but does not create a second provenance record for a
+retry or forwarded copy of the same exact envelope.
+
+The reference hierarchy is therefore:
+
+```text
+record identity
+(realization, version, address)
+
+    -> provenance / evidence object
+       (envelope digest)
+
+          -> relay / delivery observations
+```
+
 In short:
 
 ```text
-identity converges
-history does not
+record identity converges
+distinct evidence objects remain distinct
+repeated delivery does not create new evidence
+relay history accumulates separately
 ```
 
 ## Required rows
 
 1. The exact source bytes are addressed by `uor-addr 0.4.0`.
-2. The same tuple plus the same exact envelope ingested twice is idempotent:
-   one identity node and one provenance record.
-3. The same tuple carried by two different envelopes/signers converges to one
+2. The same tuple plus the same exact envelope through the same relay twice is
+   fully idempotent: one identity, one provenance record, one relay path.
+3. The same exact envelope arriving through two relays remains one provenance
+   record keyed by envelope digest while both relay paths remain visible.
+4. The same tuple carried by two different envelopes/signers converges to one
    identity node while preserving both provenance records.
-4. The same bare SHA-256 value under different realization/version tuples stays
+5. The same bare SHA-256 value under different realization/version tuples stays
    as two identity nodes.
-5. Read-back by bare digest returns both collision nodes and exposes the
+6. Read-back by bare digest returns both collision nodes and exposes the
    realization/version for each; it never silently picks one.
-6. The actual pinned GUAC key-value backend is exercised as a negative control:
+7. The actual pinned GUAC key-value backend is exercised as a negative control:
    two logically distinct realization/version tuples reduced to the current
    `Artifact { algorithm: "sha256", digest }` shape converge to one GUAC node.
 
