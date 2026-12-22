@@ -1,8 +1,12 @@
 # BoundaryAttest
 
-BoundaryAttest is a small signing and verification toolkit for portable, independently attributable claims about actions, results, evidence, and handoffs.
+**Website:** https://boundaryattest.com · **npm:** https://www.npmjs.com/package/boundaryattest
 
-Crossing a trust boundary does **not** by itself justify creating another signed object. Prefer native signed evidence when it already expresses the relevant actor's claim. Use BoundaryAttest when a distinct actor has a distinct assertion to make and no suitable native signed object already carries that assertion.
+BoundaryAttest is a small signing and verification toolkit for portable, independently attributable claims about actions, results, evidence, approvals, and handoffs.
+
+When an AI workflow makes a consequential claim that another party may need to verify later, BoundaryAttest can bind that exact claim to evidence and an expected signing key so it can be checked outside the original runtime.
+
+Crossing a trust boundary does **not** by itself justify creating another signed object. Prefer native signed evidence when it already expresses the relevant claim. Create another signed record only when a new consequential, attributable claim or observation exists that prior immutable evidence could not already truthfully contain.
 
 Normal logs and OpenTelemetry are usually enough for internal debugging and monitoring. BoundaryAttest is intended for selected evidence and assertion seams, not for signing every agent or tool event. Use the [use and non-use guide](docs/when-to-use-boundaryattest.md) to test for a real semantic gap before adding a receipt.
 
