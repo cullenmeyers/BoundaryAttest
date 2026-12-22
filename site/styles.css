@@ -532,3 +532,40 @@ footer {
   }
   footer { flex-direction: column; }
 }
+
+
+.scenario-notes {
+  margin-top: 42px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.scenario-notes p,
+.demo-note {
+  margin: 0;
+  padding: 18px 20px;
+  background: #101317;
+  border: 1px solid var(--line);
+  color: #cbd1d8;
+}
+
+.scenario-notes strong {
+  color: var(--text);
+}
+
+.demo-note {
+  margin-top: 18px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.demo-note code {
+  color: #e5e9ee;
+}
+
+@media (max-width: 780px) {
+  .scenario-notes {
+    grid-template-columns: 1fr;
+  }
+}
