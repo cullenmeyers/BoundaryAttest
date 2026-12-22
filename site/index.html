@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BoundaryAttest — Verifiable evidence for AI agent claims</title>
+  <meta name="description" content="BoundaryAttest lets AI systems, executors, verifiers, and approval workflows sign exact claims that another party can verify later without access to the original database." />
+  <meta name="robots" content="index,follow" />
+  <link rel="canonical" href="https://boundaryattest.com/" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="BoundaryAttest — Verifiable evidence for AI agent claims" />
+  <meta property="og:description" content="When an AI workflow makes a claim another party may need to trust, keep a signed copy they can verify later." />
+  <meta property="og:url" content="https://boundaryattest.com/" />
+  <meta name="twitter:card" content="summary" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareSourceCode",
+    "name": "BoundaryAttest",
+    "description": "Portable signed attestations for consequential AI agent actions crossing trust boundaries.",
+    "codeRepository": "https://github.com/cullenmeyers/BoundaryAttest",
+    "programmingLanguage": "TypeScript",
+    "license": "https://opensource.org/license/mit",
+    "url": "https://boundaryattest.com/"
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="BoundaryAttest home">
+      <span class="brand-mark" aria-hidden="true">BA</span>
+      <span>BoundaryAttest</span>
+    </a>
+    <nav aria-label="Primary navigation">
+      <a href="#example">Example</a>
+      <a href="#proof">Proof limits</a>
+      <a href="#rule">When to use it</a>
+      <a href="#interop">Evidence</a>
+      <a href="https://github.com/cullenmeyers/BoundaryAttest">GitHub ↗</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="eyebrow">OPEN SOURCE · EXPERIMENTAL · v0.1.1</p>
+      <h1>When an AI workflow makes a claim another party may need to trust, keep a signed copy they can verify later.</h1>
+      <p class="hero-copy">
+        BoundaryAttest lets an executor, verifier, approval service, or other actor sign an exact claim and hand the receipt to another party. That party can later check the expected signing key and detect changes without access to the original database.
+      </p>
+      <div class="hero-actions">
+        <a class="button primary" href="#example">See a concrete example</a>
+        <a class="button secondary" href="https://github.com/cullenmeyers/BoundaryAttest">View the source</a>
+      </div>
+      <p class="quiet">Open source · MIT licensed · Node 20+</p>
+    </section>
+
+    <section class="scenario" id="example">
+      <div class="section-kicker">WHY NOT JUST A DATABASE OR AUDIT LOG?</div>
+      <div class="scenario-grid">
+        <div>
+          <h2>Your approval service says manager M-42 approved a $250 refund. Your customer's auditor wants to check that later.</h2>
+          <p class="scenario-lead">
+            If the auditor trusts your database operator, a normal audit log may be enough. The harder case is when the auditor wants to verify the exact prior claim without relying on a fresh export from the same party that controls the database.
+          </p>
+        </div>
+        <div class="scenario-card">
+          <div class="scenario-step">
+            <span>1</span>
+            <p><strong>The approval service records its claim.</strong><br />“Request apr_123 was approved for a $250 refund by approver reference user:manager-42.”</p>
+          </div>
+          <div class="scenario-step">
+            <span>2</span>
+            <p><strong>At export or handoff, the service signs that exact claim.</strong><br />In this example, the service/operator controls the private signing key. The auditor obtains the expected public key independently.</p>
+          </div>
+          <div class="scenario-step">
+            <span>3</span>
+            <p><strong>The auditor keeps the receipt and verifies later.</strong><br />If someone changes the approval record, the old receipt no longer matches those bytes.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="scenario-notes">
+        <p>
+          <strong>What this buys you:</strong> the auditor does not need database access or a later promise that “this is what the log used to say.” The retained receipt is an independently checkable commitment to the exact claim the signer handed over.
+        </p>
+        <p>
+          <strong>What it does not buy you:</strong> BoundaryAttest does not prove that M-42 is really a manager, that the approval was authorized, or that this was the first or only receipt ever issued. If multiple valid receipts exist, deciding which one is current or authoritative requires external policy, retention, timestamping, or transparency evidence.
+        </p>
+      </div>
+    </section>
+
+    <section class="demo-section">
+      <div class="section-heading">
+        <div>
+          <div class="section-kicker">30-SECOND DEMO</div>
+          <h2>Change one field. Verification fails.</h2>
+        </div>
+        <p>This is an illustrative approval claim signed by the approval service/operator key. The approver identity is a claim field supplied by the host system, not identity proof created by BoundaryAttest.</p>
+      </div>
+
+      <div class="demo-grid">
+        <div>
+          <div class="file-label">approval.json</div>
+          <pre class="artifact-code"><code>{
+  "claim_type": "approval.resolved",
+  "request_id": "apr_123",
+  "action": "refund_usd_250",
+  "decision": "approved",
+  "approver_ref": "user:manager-42",
+  "decided_at": "2026-12-22T18:00:00Z"
+}</code></pre>
+        </div>
+        <div class="terminal" role="region" aria-label="BoundaryAttest verification example">
+          <div class="terminal-bar"><span></span><span></span><span></span></div>
+          <pre><code><span class="comment">$ npm install boundaryattest</span>
+<span class="comment">$ npx boundaryattest keygen</span>
+
+$ npx boundaryattest attest approval.json \
+    --action-type approval.resolved \
+    --private-key boundaryattest-private.pem \
+    --output approval.receipt.json
+
+$ npx boundaryattest verify-artifact \
+    approval.json approval.receipt.json \
+    --public-key boundaryattest-public.pem
+
+<span class="pass">PASS: BoundaryAttest v0.2 artifact receipt verified.</span>
+Verified: expected-key match, Ed25519 claim signature,
+and exact artifact bytes.
+
+<span class="comment"># Change "approved" to "rejected", then verify again</span>
+<span class="fail">FAIL: artifact_digest_mismatch</span></code></pre>
+        </div>
+      </div>
+
+      <p class="demo-note">
+        Production deployments need an explicit key-distribution and rotation policy. The local <code>keygen</code> command is a development path, not proof of organizational identity or production key custody.
+      </p>
+
+      <div class="inline-links">
+        <a href="https://www.npmjs.com/package/boundaryattest">npm package ↗</a>
+        <a href="https://github.com/cullenmeyers/BoundaryAttest/blob/main/docs/key-trust-lifecycle.md">Key trust & lifecycle ↗</a>
+        <a href="https://github.com/cullenmeyers/BoundaryAttest">CLI + source ↗</a>
+      </div>
+    </section>
+
+    <section id="proof">
+      <div class="section-heading">
+        <div>
+          <div class="section-kicker">WHAT THE RECEIPT BUYS YOU</div>
+          <h2>A durable commitment to an exact statement.</h2>
+        </div>
+        <p>The signature is useful when the record leaves its original runtime, the database owner is not the only party you want to trust later, or a signer needs to stand behind exactly what it asserted at handoff time.</p>
+      </div>
+
+      <div class="proof-grid">
+        <article class="card">
+          <div class="card-label good">A valid receipt can establish</div>
+          <ul>
+            <li>The independently expected key signed the claim.</li>
+            <li>The signed claim has not been altered.</li>
+            <li>An exact artifact still matches the bytes the signer committed to.</li>
+            <li>The signer committed to the included actor, evidence, and lineage references.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <div class="card-label muted">It cannot establish by itself</div>
+          <ul>
+            <li>That the claim is objectively true.</li>
+            <li>That an approver identity or signer was authorized or trustworthy.</li>
+            <li>That a real-world effect actually happened.</li>
+            <li>Which of multiple valid receipts is current, first, or authoritative.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="rule-section" id="rule">
+      <div class="section-kicker">WHEN TO CREATE ANOTHER SIGNED RECORD</div>
+      <div>
+        <h2>Don't sign everything.</h2>
+        <p class="rule-simple">
+          Sign the consequential claims that need to remain independently verifiable outside the system that produced them.
+        </p>
+        <div class="rule-box">
+          <strong>The precise rule</strong>
+          <p>
+            Use native signed evidence first. Create another signed record only when a new consequential, attributable claim or observation exists that prior immutable evidence could not already truthfully contain.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="flow" aria-label="BoundaryAttest decision flow">
+      <div class="flow-step">
+        <span class="flow-num">01</span>
+        <strong>Native evidence already covers it?</strong>
+        <p>Verify the native object directly. Do not wrap it just for portability.</p>
+      </div>
+      <span class="arrow" aria-hidden="true">→</span>
+      <div class="flow-step">
+        <span class="flow-num">02</span>
+        <strong>A genuinely new claim exists?</strong>
+        <p>An actor newly observed, verified, executed, approved, reviewed, or handed something off.</p>
+      </div>
+      <span class="arrow" aria-hidden="true">→</span>
+      <div class="flow-step">
+        <span class="flow-num">03</span>
+        <strong>Make that claim portable.</strong>
+        <p>Bind the actor, evidence, claim semantics, and proof limits so a later verifier can check them.</p>
+      </div>
+    </section>
+
+    <section class="alternatives">
+      <div class="section-heading">
+        <div>
+          <div class="section-kicker">WHY NOT JUST JWS, SIGSTORE, OR IN-TOTO?</div>
+          <h2>Sometimes you should use them.</h2>
+        </div>
+        <p>BoundaryAttest is not trying to replace established signature or provenance formats.</p>
+      </div>
+      <div class="alternatives-copy">
+        <p>
+          If an existing signed format already expresses the right actor's claim, use it. BoundaryAttest's harder problem is the <strong>claim contract</strong>: who is asserting what, which exact evidence is bound, when another signed object is warranted, and what a verifier may conclude.
+        </p>
+        <p>
+          The BoundaryAttest Interop envelope and CLI are a fallback when no suitable native signed object exists. The same claim semantics can also map onto another ecosystem's native envelope.
+        </p>
+      </div>
+    </section>
+
+    <section id="interop">
+      <div class="section-heading">
+        <div>
+          <div class="section-kicker">WHAT HAS ACTUALLY BEEN TESTED</div>
+          <h2>Separate finished evidence from active experiments.</h2>
+        </div>
+        <p>Interop work is intentionally narrow. Source systems keep their own semantics; BoundaryAttest adds only the missing portable claim when one exists.</p>
+      </div>
+
+      <div class="evidence-group">
+        <div class="group-title">LANDED / INDEPENDENTLY EXERCISED</div>
+        <div class="interop-list">
+          <a class="interop-row" href="https://github.com/chzchzchzchz/AI-CRM/commit/63fc14eecc945239c95c5962f5bd2e337b7e3bcf">
+            <span>
+              <strong>TargetDash account-brief handoff</strong>
+              <small>Upstream adopted an explicit external handoff path with BoundaryAttest v0.2 receipts while preserving TargetDash-native semantics.</small>
+            </span>
+            <span class="status good-status">UPSTREAM ↗</span>
+          </a>
+          <a class="interop-row" href="https://github.com/Christianlamas062/aegis-tenant-vault/blob/main/docs/interop-boundaryattest.md">
+            <span>
+              <strong>Aegis reciprocal verification</strong>
+              <small>Aegis and BoundaryAttest independently verify the same native handoff vector with separate Python and TypeScript verifiers.</small>
+            </span>
+            <span class="status good-status">RECIPROCAL ↗</span>
+          </a>
+          <a class="interop-row" href="https://github.com/guacsec/guac/issues/3343#issuecomment-7866712202">
+            <span>
+              <strong>GUAC / UOR address conformance</strong>
+              <small>Independent rerun reproduced all 9 vectors against pinned uor-addr 0.4.0 and confirmed the fixture's negative controls are live.</small>
+            </span>
+            <span class="status good-status">REPRODUCED ↗</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="evidence-group active-group">
+        <div class="group-title">ACTIVE EXPERIMENTS</div>
+        <div class="interop-list">
+          <a class="interop-row" href="https://github.com/cullenmeyers/BoundaryAttest/pull/34">
+            <span>
+              <strong>GUAC graph identity + provenance</strong>
+              <small>Tests identity convergence separately from provenance objects and relay history.</small>
+            </span>
+            <span class="status">DRAFT ↗</span>
+          </a>
+          <a class="interop-row" href="https://github.com/manor-os/manor-ai/issues/10">
+            <span>
+              <strong>Manor AI approval evidence</strong>
+              <small>Project-owned acceptance criteria for portable, independently verifiable human approval decisions.</small>
+            </span>
+            <span class="status">DISCUSSION ↗</span>
+          </a>
+          <a class="interop-row" href="https://github.com/cullenmeyers/BoundaryAttest/pull/31">
+            <span>
+              <strong>Agent Reasoning Provenance</strong>
+              <small>External-executor boundary with independently reproduced verifier behavior.</small>
+            </span>
+            <span class="status">DRAFT ↗</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta">
+      <p class="section-kicker">START HERE</p>
+      <h2>Have a consequential claim that needs to leave its original system?</h2>
+      <p>First check whether suitable native signed evidence already exists. If it doesn't, BoundaryAttest gives you a small way to make the missing claim portable and independently verifiable.</p>
+      <div class="hero-actions">
+        <a class="button primary" href="https://github.com/cullenmeyers/BoundaryAttest">Explore the repository</a>
+        <a class="button secondary" href="https://github.com/cullenmeyers/BoundaryAttest/blob/main/docs/when-to-use-boundaryattest.md">Read the use / non-use guide</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>BoundaryAttest · MIT licensed · Experimental · Not a standard</span>
+    <span>Portable evidence, narrow claims, explicit limits.</span>
+  </footer>
+</body>
+</html>
