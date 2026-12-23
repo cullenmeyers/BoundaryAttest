@@ -1,0 +1,5 @@
+{
+  "envelope_id": "env-a",
+  "record_base64": "eyJldmlkZW5jZSI6InNib20xIiwidmVyZGljdCI6InBhc3MifQ==",
+  "transport": "alpha"
+}
