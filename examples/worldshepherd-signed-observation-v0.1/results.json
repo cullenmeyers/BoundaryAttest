@@ -1,0 +1,81 @@
+{
+  "results": [
+    {
+      "name": "match",
+      "disposition": "MATCH",
+      "signature": "valid"
+    },
+    {
+      "name": "mismatch",
+      "disposition": "MISMATCH",
+      "signature": "valid"
+    },
+    {
+      "name": "unobserved",
+      "disposition": "NOT_RUN_OR_UNOBSERVED",
+      "signature": "absent"
+    },
+    {
+      "name": "readerror",
+      "disposition": "READ_ERROR",
+      "signature": "valid"
+    },
+    {
+      "name": "tampered",
+      "disposition": "INVALID_SIGNATURE",
+      "signature": "invalid"
+    },
+    {
+      "name": "wrong key",
+      "disposition": "INVALID_SIGNATURE",
+      "signature": "invalid"
+    },
+    {
+      "name": "old generation",
+      "disposition": "BINDING_MISMATCH",
+      "signature": "valid",
+      "mismatches": [
+        "generation",
+        "claim_sha256"
+      ]
+    },
+    {
+      "name": "other attempt",
+      "disposition": "BINDING_MISMATCH",
+      "signature": "valid",
+      "mismatches": [
+        "attempt",
+        "claim_sha256"
+      ]
+    },
+    {
+      "name": "changed expectation",
+      "disposition": "BINDING_MISMATCH",
+      "signature": "valid",
+      "mismatches": [
+        "expectation",
+        "claim_sha256"
+      ]
+    }
+  ],
+  "rawChecks": [
+    {
+      "name": "match",
+      "bytes": 13,
+      "sha256": "c09da94f6a42f05a32e3450594baa261a12a4ff53b301e764ce6172290b0cc15",
+      "result": "MATCH"
+    },
+    {
+      "name": "mismatch",
+      "bytes": 15,
+      "sha256": "456efa9c6789a1d5cf2dee215a87013d69a829567b27e6dd77fe8e1a92865683",
+      "result": "MISMATCH"
+    },
+    {
+      "name": "signed read error",
+      "observed_sha256": null,
+      "observed_len": null
+    }
+  ],
+  "claimDigest": "f89beb6399e6c1a414efc71b1d469502809aa8763daacdf3c5a0d60cd1e460ef"
+}
