@@ -53,3 +53,31 @@ No public deployment or native report is assumed by these tests. Neither
 the receipt nor the browser capture proves downstream compliance, vendor
 processing, actual user consent, or complete network observation. The
 destination record is experimental ground truth, not another receipt.
+
+## Hosted preflight (2026-12-23)
+
+Final deployments (no Vercel preview feedback script):
+- Baseline: https://boundaryattest-forwarding-fixture-20261223-j3f1rc6sk.vercel.app/
+- Changed: https://boundaryattest-forwarding-fixture-20261223-mivwr4ba1.vercel.app/
+
+Both HTML HTTP responses exactly matched the frozen input (734 bytes).
+Both `/container.js` responses exactly matched the same inert script (54
+bytes). Both direct browser navigations loaded the fixture without a share
+link. Four preflight forwarding events (two per origin, before the independent
+capture) were logged with separate destination observations.
+`hosted-preflight.json` preserves those synthetic records and the pinned
+public key. All four container signatures verified and their destination
+observations matched on delivery ID, digest and length; the local wrong-role
+control used a separate ephemeral key and was rejected on role after
+signature verification. This is still not a native report.
+
+For an independent capture: coordinate a fresh window before running;
+load each exact URL once using the normal product render, retain the unmodified
+report (including collectedAt) and the UTC capture window. The hosted log
+retention on this plan is short (one hour); collect logs promptly. Ignore
+preflight events; if there is no positive first-hop evidence in the shipped
+report or multiple deliveries cannot be disambiguated in the capture window,
+return not_established. Do not add new product report fields or use the URL
+alone as a unique request identifier. The two intentionally distinct origins
+are the only expected URL difference; compare the observed first-hop shape,
+not whole-report equality.
