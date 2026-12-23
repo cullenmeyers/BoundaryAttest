@@ -82,9 +82,12 @@ native claim -> subject binding
 The [binding note](../../docs/probity-verification-summary-v0.1-draft.md#narrow-claimevidence-binding-experiment)
 defines the narrow, versioned `event_absence/v1` manifest. The derived subject
 is the SHA-256 of canonical manifest bytes, not an arbitrary caller-supplied
-artifact. A consumer-selected expected manifest digest and independently
-selected native decision are required by `derivedMatchesProbityBinding()`.
-This compares recorded pins, not the underlying witness files.
+artifact. The consumer must independently select both the expected manifest
+SHA-256 and the exact native decision SHA-256. They are required arguments to
+`derivedMatchesProbityBinding(summary, nativeText, expectedSubjectSha256, expectedNativeDecisionSha256)`.
+The manifest alone does not authenticate a native verdict. The original native
+`scope.limit` is retained in both the manifest and the predicate. This compares
+recorded pins, not the underlying witness files.
 
 The two user-response decisions have the same local claim key but different
 manifest subjects. All three fixtures have bound witness records. Only
@@ -93,10 +96,26 @@ after an observed event, and not_established reports unavailable coverage.
 Neither binding nor completeness authorizes projection; currentness is deferred.
 
 Additional controls reject scope changes, policy/evidence substitution,
-consumer-pin disagreement, missing or unsupported scope/witnesses, modified
+consumer-pin disagreement, unsupported scope, modified
 subject or manifest, and missing/duplicate/unknown/unavailable checks.
 The original caller-selected subject path remains only as
 `createUnboundProbitySummaryUnsafe()`.
+
+## Review corrections
+
+Following [Probity's implementation review](https://github.com/probityai/probity/issues/484#issuecomment-8011332481),
+the tests also pin all three original native byte digests and reproduce a
+substituted answer with the same manifest: a forged supported answer fails
+the separately selected native decision pin.
+
+Missing or mismatched witness bindings yield a typed `no_subject` local
+diagnostic, retaining the native result, reason, checks and proof limit;
+no in-toto subject or binding is generated. `derivedMatchesProbityNoSubject()`
+requires the separately pinned native decision digest and re-derives the
+failure. The added unavailable/mismatch controls are synthetic, based on
+the pinned adapter's output shapes; they are not new upstream vectors.
+Unsupported non-witness scope still fails closed. Existing experimental
+manifest digests must be regenerated because the native limit is now included.
 
 ## Negative-control projector
 

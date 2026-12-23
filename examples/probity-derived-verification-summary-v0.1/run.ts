@@ -56,47 +56,47 @@ type SummaryOptions = {
   policyUri?: string;
 };
 
-// Retained solely to reproduce the original caller-selected subject gap.
+function createProbityPredicate(nativeDecisionText: string, options: SummaryOptions): JsonRecord {
+  const decision = parseProbityDecision(nativeDecisionText);
+  const policySha256 = String(decision.policy_sha256);
+
+  return {
+    verifier: {
+      id: options.verifierId,
+      version: {
+        "agent-evidence-verify": options.verifierVersion,
+      },
+    },
+    timeVerified: options.timeVerified,
+    resourceUri: options.resourceUri,
+    policy: {
+      uri: options.policyUri ?? `urn:probity:consumer-policy:${policySha256}`,
+      digest: { sha256: policySha256 },
+    },
+    verificationResult: decision.decision,
+    probityDecision: {
+      digest: { sha256: sha256Bytes(nativeDecisionText) },
+      schemaVersion: decision.schema_version,
+      caseId: decision.case_id,
+      claimType: decision.claim_type,
+      reason: decision.reason,
+      checks: decision.checks,
+      scopeLimit: isRecord(decision.scope) ? decision.scope.limit : undefined,
+    },
+  };
+}
+
+// Retained solely for the original caller-selected subject negative control.
 export function createUnboundProbitySummaryUnsafe(
   nativeDecisionText: string,
   options: SummaryOptions & { subjectName: string; subjectSha256: string },
 ): JsonRecord {
   if (!isSha256(options.subjectSha256)) throw new Error("invalid_subject_digest");
-  const decision = parseProbityDecision(nativeDecisionText);
-  const policySha256 = String(decision.policy_sha256);
-
   return {
     _type: IN_TOTO_STATEMENT_TYPE,
-    subject: [
-      {
-        name: options.subjectName,
-        digest: { sha256: options.subjectSha256 },
-      },
-    ],
+    subject: [{ name: options.subjectName, digest: { sha256: options.subjectSha256 } }],
     predicateType: DERIVED_PREDICATE_TYPE,
-    predicate: {
-      verifier: {
-        id: options.verifierId,
-        version: {
-          "agent-evidence-verify": options.verifierVersion,
-        },
-      },
-      timeVerified: options.timeVerified,
-      resourceUri: options.resourceUri,
-      policy: {
-        uri: options.policyUri ?? `urn:probity:consumer-policy:${policySha256}`,
-        digest: { sha256: policySha256 },
-      },
-      verificationResult: decision.decision,
-      probityDecision: {
-        digest: { sha256: sha256Bytes(nativeDecisionText) },
-        schemaVersion: decision.schema_version,
-        caseId: decision.case_id,
-        claimType: decision.claim_type,
-        reason: decision.reason,
-        checks: decision.checks,
-      },
-    },
+    predicate: createProbityPredicate(nativeDecisionText, options),
   };
 }
 
@@ -112,19 +112,28 @@ function exactKeys(value: JsonRecord, keys: string[]): boolean {
     && keys.every((key) => Object.hasOwn(value, key));
 }
 
+type BindingFailure = "invalid_probity_witness" | "unbound_probity_witness"
+  | "nonseparate_probity_witnesses";
+
+class WitnessBindingError extends Error {
+  constructor(readonly reason: BindingFailure) {
+    super(reason);
+  }
+}
+
 function boundWitness(value: unknown): JsonRecord {
   if (!isRecord(value)
     || !exactKeys(value, ["id", "artifact", "authority", "consumer_pinned_sha256", "binding"])
     || !nonempty(value.id) || !nonempty(value.artifact) || !nonempty(value.authority)
     || !isSha256(value.consumer_pinned_sha256) || !isRecord(value.binding)) {
-    throw new Error("invalid_probity_witness");
+    throw new WitnessBindingError("invalid_probity_witness");
   }
   const binding = value.binding;
   if (!exactKeys(binding, ["status", "path", "length", "sha256"])
     || binding.status !== "bound" || !nonempty(binding.path)
     || typeof binding.length !== "number" || !Number.isSafeInteger(binding.length)
     || binding.length < 0 || binding.sha256 !== value.consumer_pinned_sha256) {
-    throw new Error("unbound_probity_witness");
+    throw new WitnessBindingError("unbound_probity_witness");
   }
   return value;
 }
@@ -137,17 +146,20 @@ export function deriveProbityBinding(nativeDecisionText: string) {
   const scope = decision.scope;
   if (decision.claim_type !== "event_absence/v1" || !nonempty(decision.case_id)
     || !isRecord(scope)
-    || !exactKeys(scope, ["event_type", "invocation_id", "interval", "witnesses", "limit"])
+    || (!exactKeys(scope, ["event_type", "invocation_id", "interval", "witnesses", "limit"])
+      && !exactKeys(scope, ["event_type", "invocation_id", "interval", "limit"]))
     || !nonempty(scope.event_type) || !nonempty(scope.invocation_id) || !nonempty(scope.limit)
     || !isRecord(scope.interval) || !exactKeys(scope.interval, ["id", "start", "end"])
-    || !nonempty(scope.interval.id) || !nonempty(scope.interval.start) || !nonempty(scope.interval.end)
-    || !isRecord(scope.witnesses) || !exactKeys(scope.witnesses, ["capability", "observation"])) {
+    || !nonempty(scope.interval.id) || !nonempty(scope.interval.start) || !nonempty(scope.interval.end)) {
     throw new Error("unsupported_probity_binding_scope");
+  }
+  if (!isRecord(scope.witnesses) || !exactKeys(scope.witnesses, ["capability", "observation"])) {
+    throw new WitnessBindingError("invalid_probity_witness");
   }
   const capability = boundWitness(scope.witnesses.capability);
   const observation = boundWitness(scope.witnesses.observation);
   if (capability.id === observation.id || capability.artifact === observation.artifact) {
-    throw new Error("nonseparate_probity_witnesses");
+    throw new WitnessBindingError("nonseparate_probity_witnesses");
   }
 
   const claim = {
@@ -161,6 +173,7 @@ export function deriveProbityBinding(nativeDecisionText: string) {
   const manifest = {
     profile: BINDING_PROFILE,
     claim,
+    scope_limit: scope.limit,
     evidence: {
       policy_sha256: decision.policy_sha256,
       witnesses: { capability, observation },
@@ -190,33 +203,71 @@ export function allRequiredProbityChecksResolved(nativeDecisionText: string): bo
   }
 }
 
+export type BoundProbitySummary = JsonRecord & {
+  bindingStatus?: never;
+  _type: typeof IN_TOTO_STATEMENT_TYPE;
+  subject: Array<{ name: string; digest: { sha256: string } }>;
+  predicateType: typeof DERIVED_PREDICATE_TYPE;
+  predicate: JsonRecord;
+};
+
+// A local diagnostic summary, deliberately not an in-toto Statement.
+// No subject, subject digest, or claim/evidence binding is manufactured.
+export type NoSubjectProbitySummary = JsonRecord & {
+  bindingStatus: "no_subject";
+  _type?: never;
+  subject?: never;
+  predicateType?: never;
+  summaryType: typeof DERIVED_PREDICATE_TYPE;
+  bindingFailure: BindingFailure;
+  predicate: JsonRecord;
+};
+
+export type DerivedProbitySummary = BoundProbitySummary | NoSubjectProbitySummary;
+
 export function createDerivedProbitySummary(
   nativeDecisionText: string,
   options: SummaryOptions,
-): JsonRecord {
-  const binding = deriveProbityBinding(nativeDecisionText);
-  const derived = createUnboundProbitySummaryUnsafe(nativeDecisionText, {
-    ...options,
-    subjectName: SUBJECT_NAME,
-    subjectSha256: binding.subjectSha256,
-  });
-  const predicate = derived.predicate as JsonRecord;
-  predicate.claimEvidenceBinding = binding;
+): DerivedProbitySummary {
+  const predicate = createProbityPredicate(nativeDecisionText, options);
   predicate.allRequiredChecksResolved = allRequiredProbityChecksResolved(nativeDecisionText);
-  return derived;
+  try {
+    const binding = deriveProbityBinding(nativeDecisionText);
+    predicate.claimEvidenceBinding = binding;
+    return {
+      _type: IN_TOTO_STATEMENT_TYPE,
+      subject: [{ name: SUBJECT_NAME, digest: { sha256: binding.subjectSha256 } }],
+      predicateType: DERIVED_PREDICATE_TYPE,
+      predicate,
+    };
+  } catch (error) {
+    if (!(error instanceof WitnessBindingError)) throw error;
+    return {
+      bindingStatus: "no_subject",
+      summaryType: DERIVED_PREDICATE_TYPE,
+      bindingFailure: error.reason,
+      predicate,
+    };
+  }
 }
 
-// Expected subject digest must come from the consumer's selected claim/evidence
-// manifest, not the candidate summary. Native text must also be independently
-// selected/pinned. This is a consistency check, not a trust-anchor or signature check.
+function exactNativePinMatches(nativeDecisionText: string, expectedNativeDecisionSha256: string): boolean {
+  return isSha256(expectedNativeDecisionSha256)
+    && sha256Bytes(nativeDecisionText) === expectedNativeDecisionSha256;
+}
+
+// Both expected digests must be independently chosen by the consumer, never
+// copied from the candidate record or calculated from its supplied decision.
 export function derivedMatchesProbityBinding(
   derived: JsonRecord,
   nativeDecisionText: string,
   expectedSubjectSha256: string,
+  expectedNativeDecisionSha256: string,
 ): boolean {
   try {
     if (derived._type !== IN_TOTO_STATEMENT_TYPE
-      || !derivedMatchesNativeDecision(derived, nativeDecisionText)
+      || Object.hasOwn(derived, "bindingStatus")
+      || !derivedMatchesNativeDecision(derived, nativeDecisionText, expectedNativeDecisionSha256)
       || !isRecord(derived.predicate)) return false;
     const binding = deriveProbityBinding(nativeDecisionText);
     return binding.subjectSha256 === expectedSubjectSha256
@@ -230,12 +281,47 @@ export function derivedMatchesProbityBinding(
   }
 }
 
+// Checks a no-subject diagnostic against independently pinned native bytes,
+// without upgrading it to an artifact binding or an in-toto Statement.
+export function derivedMatchesProbityNoSubject(
+  derived: JsonRecord,
+  nativeDecisionText: string,
+  expectedNativeDecisionSha256: string,
+): boolean {
+  try {
+    if (!isNoSubjectSummary(derived)
+      || !derivedMatchesNativeDecision(derived, nativeDecisionText, expectedNativeDecisionSha256)
+      || !isRecord(derived.predicate)
+      || derived.predicate.allRequiredChecksResolved !== allRequiredProbityChecksResolved(nativeDecisionText)) return false;
+    try {
+      deriveProbityBinding(nativeDecisionText);
+      return false;
+    } catch (error) {
+      return error instanceof WitnessBindingError && error.reason === derived.bindingFailure;
+    }
+  } catch {
+    return false;
+  }
+}
+
+function isNoSubjectSummary(derived: JsonRecord): boolean {
+  return derived.bindingStatus === "no_subject"
+    && derived.summaryType === DERIVED_PREDICATE_TYPE
+    && exactKeys(derived, ["bindingStatus", "summaryType", "bindingFailure", "predicate"])
+    && isRecord(derived.predicate)
+    && !Object.hasOwn(derived.predicate, "claimEvidenceBinding");
+}
+
+// Exact native decision pin plus preserved predicate consistency; this is not
+// subject binding, signature verification, or independent native adjudication.
 export function derivedMatchesNativeDecision(
   derived: JsonRecord,
   nativeDecisionText: string,
+  expectedNativeDecisionSha256: string,
 ): boolean {
+  if (!exactNativePinMatches(nativeDecisionText, expectedNativeDecisionSha256)) return false;
   if (
-    derived.predicateType !== DERIVED_PREDICATE_TYPE
+    (derived.predicateType !== DERIVED_PREDICATE_TYPE && !isNoSubjectSummary(derived))
     || !isRecord(derived.predicate)
   ) {
     return false;
@@ -265,6 +351,7 @@ export function derivedMatchesNativeDecision(
     && native.caseId === decision.case_id
     && native.claimType === decision.claim_type
     && native.reason === decision.reason
+    && native.scopeLimit === (isRecord(decision.scope) ? decision.scope.limit : undefined)
     && JSON.stringify(native.checks) === JSON.stringify(decision.checks)
     && policyDigest.sha256 === decision.policy_sha256;
 }
@@ -308,6 +395,7 @@ export function projectResolvedSummaryToVsaUnsafe(
 export function projectResolvedSummaryToVsa(
   derived: JsonRecord,
 ): JsonRecord | null {
+  if (isNoSubjectSummary(derived)) return null;
   if (derived.predicateType !== DERIVED_PREDICATE_TYPE || !isRecord(derived.predicate)) {
     throw new Error("invalid_derived_summary");
   }

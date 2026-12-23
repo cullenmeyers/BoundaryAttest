@@ -69,11 +69,16 @@ control so these failure modes remain regression-tested.
 ## Native-decision consistency
 
 The derived summary carries the SHA-256 of the exact native Probity decision
-text plus the native schema version, case ID, claim type, reason, checks, and
-policy digest.
+text plus the native schema version, case ID, claim type, reason, checks,
+policy digest, and the exact native `scope.limit` string.
 
-The experiment now checks those fields back against the exact pinned native
-decision before treating the derived record as internally consistent.
+The recipient must supply an expected SHA-256 of the native decision,
+independently selected before reading the candidate summary or candidate native
+text. Both `derivedMatchesNativeDecision()` and `derivedMatchesProbityBinding()`
+require this argument and reject omitted or mismatched pins. The manifest digest
+alone does not identify the result: changing `not_established` to `supported`
+and changing its checks can leave the manifest unchanged. Re-deriving from such
+substituted bytes is not an authentication check.
 
 That consistency check is separate from the narrow binding experiment below and
 still does not establish lifecycle semantics.
@@ -94,7 +99,8 @@ derives two different identifiers using SHA-256 over UTF-8 RFC 8785 JCS:
   invocation ID and exact interval ID/start/end strings. It is not a global
   claim ID or proof of actor identity.
 - Statement subject: the JCS bytes of a versioned claim/evidence manifest
-  containing that claim object, the native policy digest, and the distinct
+  containing that claim object, the original native `scope.limit` (as
+  `scope_limit`), the native policy digest, and the distinct
   capability and observation witness records (IDs, artifact IDs, authorities,
   paths, lengths, recorded hashes and consumer pins). Each witness must report
   `bound` with a matching consumer pin. The subject
@@ -102,14 +108,36 @@ derives two different identifiers using SHA-256 over UTF-8 RFC 8785 JCS:
   arbitrary execution artifact or the native decision file.
 
 The exact native decision byte digest remains separate. The recipient must
-independently select the native decision bytes and expected manifest digest;
+independently select the expected native decision SHA-256 and manifest digest;
 re-derivation rejects swapped claims, changed evidence/policy, arbitrary
 subjects and altered derived fields. It does not read or hash the original
 witness files, validate their identities, rerun Probity, or establish provenance.
-Unsupported schemas and unbound/missing witnesses fail closed for this
-constructor. The original unbound constructor is retained as an explicitly
-unsafe negative control; its original native consistency check alone is not a
-binding check.
+Unsupported schemas or malformed non-witness scope still fail closed. The
+original caller-selected constructor is retained as an explicitly unsafe
+negative control; exact native consistency alone is not a binding check.
+The new `scope_limit` field changes the experimental subject digest relative
+to the previous draft, not the native bytes or local claim key.
+
+### Unbound witnesses: no-subject diagnostic
+
+A native event-absence decision can report an unavailable or misbound witness.
+Instead of losing that native decision, the constructor returns a typed
+`NoSubjectProbitySummary` with `bindingStatus: "no_subject"` and a specific
+`bindingFailure`. It preserves the native verdict (including
+`not_established`), reason, checks, policy digest, native decision digest
+and exact `probityDecision.scopeLimit`. This is a local diagnostic, **not**
+an in-toto Statement: it has no subject, statement type, predicate type or
+claim/evidence manifest. No subject digest is invented.
+
+`derivedMatchesProbityNoSubject()` requires the independent native decision
+digest, checks the retained fields and derives the witness-binding failure
+again. It cannot succeed for a candidate with a subject or for a decision
+whose recorded witnesses actually bind. A diagnostic may also preserve a
+native early contradiction when a capability witness is unavailable.
+Neither native verdict nor diagnostic consistency implies authorization
+or a successful subject binding. Both projection paths cannot project this
+diagnostic to VSA (the safe path returns null; the intentionally unsafe
+Statement-only negative control rejects it).
 
 ### Separate check-completeness requirement
 
