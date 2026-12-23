@@ -58,6 +58,7 @@ rather than inferred:
 
 ```text
 native claim -> exact subject binding
+all required checks resolved (separate from the native result)
 claim lifecycle/currentness or supersession
 exact native-decision consistency/re-derivation
 ```
@@ -74,8 +75,60 @@ policy digest.
 The experiment now checks those fields back against the exact pinned native
 decision before treating the derived record as internally consistent.
 
-That consistency check still does **not** solve subject binding or lifecycle
-semantics, so it is necessary but not sufficient for VSA projection.
+That consistency check is separate from the narrow binding experiment below and
+still does not establish lifecycle semantics.
+
+## Narrow claim/evidence binding experiment
+
+Scope: the three retained `event_absence/v1` decisions at Probity commit
+`02a168c876d565d97b7ddc7ea6607b68acd6de66`. The [retained adapter](https://github.com/probityai/probity/blob/02a168c876d565d97b7ddc7ea6607b68acd6de66/packages/agent-evidence-observer/interop/adk-nested-compaction-2026-10-04/retained/actual-run/verify-consumer/verify-source/src/probity_verify/adapters/event_absence.py)
+checks case ID, invocation, interval and event type against policy-selected
+witnesses. A matching observed event contradicts absence even when visibility or
+coverage is not evaluated. Absence is supported only with visibility and complete
+coverage.
+
+The experimental constructor no longer uses the caller's artifact digest. It
+derives two different identifiers using SHA-256 over UTF-8 RFC 8785 JCS:
+
+- Local claim key: profile identifier, case ID, claim type, event type,
+  invocation ID and exact interval ID/start/end strings. It is not a global
+  claim ID or proof of actor identity.
+- Statement subject: the JCS bytes of a versioned claim/evidence manifest
+  containing that claim object, the native policy digest, and the distinct
+  capability and observation witness records (IDs, artifact IDs, authorities,
+  paths, lengths, recorded hashes and consumer pins). Each witness must report
+  `bound` with a matching consumer pin. The subject
+  `probity-event-absence-claim-evidence.json` denotes this manifest, not an
+  arbitrary execution artifact or the native decision file.
+
+The exact native decision byte digest remains separate. The recipient must
+independently select the native decision bytes and expected manifest digest;
+re-derivation rejects swapped claims, changed evidence/policy, arbitrary
+subjects and altered derived fields. It does not read or hash the original
+witness files, validate their identities, rerun Probity, or establish provenance.
+Unsupported schemas and unbound/missing witnesses fail closed for this
+constructor. The original unbound constructor is retained as an explicitly
+unsafe negative control; its original native consistency check alone is not a
+binding check.
+
+### Separate check-completeness requirement
+
+For this profile, all three required check IDs (`event`, `field_visibility`,
+`observation_coverage`) must occur exactly once with status `met` or
+`failed`; missing, duplicate, unknown or unavailable checks fail this
+completeness-only test.
+
+| Native vector | Recorded binding | All required checks resolved | Ordinary VSA |
+| --- | --- | --- | --- |
+| supported | match | yes | blocked |
+| contradicted | match | no (short circuit after observed event) | blocked |
+| not_established | match | no (coverage unavailable) | blocked |
+
+The contradicted and not-established vectors share a local claim key but have
+different evidence/policy manifest digests. This does not establish that one
+supersedes the other. No result, including a supported result with all checks
+resolved, enables ordinary VSA projection. Currentness, recipient trust,
+arbitrary artifact binding and carrier selection remain open.
 
 ## Carrier deferred
 
@@ -90,8 +143,8 @@ A derived signed summary would establish attribution and integrity of the
 signer's statement. It would not establish that:
 
 - the underlying evidence is true or complete;
-- the caller-supplied subject is natively bound to the Probity claim unless that
-  binding is separately established;
+- an external artifact is natively bound to the Probity claim; the experimental
+  subject identifies only the recorded claim/evidence manifest;
 - an older positive statement has been superseded;
 - the signer chose an appropriate policy;
 - the verifier implementation was uncompromised;

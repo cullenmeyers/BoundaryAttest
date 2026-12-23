@@ -72,9 +72,31 @@ A future ordinary VSA projection therefore needs, at minimum:
 
 ```text
 native claim -> subject binding
++ all required checks resolved (independent of native result)
 + lifecycle/currentness or supersession semantics
 + re-derivation/consistency from the exact pinned native decision bytes
 ```
+
+## Claim/evidence binding increment
+
+The [binding note](../../docs/probity-verification-summary-v0.1-draft.md#narrow-claimevidence-binding-experiment)
+defines the narrow, versioned `event_absence/v1` manifest. The derived subject
+is the SHA-256 of canonical manifest bytes, not an arbitrary caller-supplied
+artifact. A consumer-selected expected manifest digest and independently
+selected native decision are required by `derivedMatchesProbityBinding()`.
+This compares recorded pins, not the underlying witness files.
+
+The two user-response decisions have the same local claim key but different
+manifest subjects. All three fixtures have bound witness records. Only
+supported has all three required checks resolved: contradicted returns early
+after an observed event, and not_established reports unavailable coverage.
+Neither binding nor completeness authorizes projection; currentness is deferred.
+
+Additional controls reject scope changes, policy/evidence substitution,
+consumer-pin disagreement, missing or unsupported scope/witnesses, modified
+subject or manifest, and missing/duplicate/unknown/unavailable checks.
+The original caller-selected subject path remains only as
+`createUnboundProbitySummaryUnsafe()`.
 
 ## Negative-control projector
 
