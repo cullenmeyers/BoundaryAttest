@@ -23,7 +23,9 @@ export type FixtureResult =
 export type PicApprovalBinding = {
   proposal_sha256: string;
   proposal_bytes: number;
-  upstream_git_blob_sha: string;
+  upstream_git_blob_sha: string | null;
+  pic_attestation_sha256: string;
+  owner_public_key_sha256: string;
   approval_id: string;
   tool: string;
   device_id: string;
@@ -39,6 +41,9 @@ export const PIC_UPSTREAM_GIT_BLOB_SHA =
 export const PIC_RAW_SHA256 =
   "46a43504312d3652b2ce8f9dfb7f51c2e5b784f6eb5e3401f3fbce1a501d692d";
 export const PIC_RAW_BYTES = 1413;
+export const PIC_ATTESTATION_SHA256 =
+  "dedc81c6405d0c029b7bd7ed2e22fbf933463644d5e383ea363660af0601b340";
+export const PIC_ATTESTATION_BYTES = 399;
 export const PIC_REFERENCE_INSTANT = "2027-01-01T00:00:00.000Z";
 
 const FIXTURE_DIR = resolve("examples", "pic-light-controller-retry-v0.1");
@@ -112,6 +117,16 @@ export function verifyPinnedPicApprovalBytes(
     return { ok: false, reason: "upstream_fixture_digest_mismatch" };
   }
 
+  return verifyPicDeliveryBytes(raw, ownerPublicKeyHex);
+}
+
+// Fixture-limited delivery check, distinct from the upstream raw artifact pin.
+// Only spelling/serialization of the pinned proposal and a re-signed expiry
+// variant are in scope; this is not a substitute for native PIC verification.
+export function verifyPicDeliveryBytes(
+  raw: Buffer,
+  ownerPublicKeyHex: string,
+): { ok: true; binding: PicApprovalBinding } | { ok: false; reason: string } {
   let proposal: JsonRecord;
   try {
     proposal = parseJsonObject(raw.toString("utf8"), "PIC proposal");
@@ -119,6 +134,22 @@ export function verifyPinnedPicApprovalBytes(
     return { ok: false, reason: "invalid_pic_proposal_json" };
   }
 
+  // Admit only unambiguous generated JSON encodings in this synthetic fixture.
+  // Do not interpret duplicate-key or invalid UTF-8 deliveries as equivalent.
+  try {
+    const encodings = [JSON.stringify(proposal), JSON.stringify(proposal, null, 2),
+      jcsCanonicalBytes(proposal).toString("utf8")];
+    if (!encodings.some((text) => raw.equals(Buffer.from(text, "utf8"))
+      || raw.equals(Buffer.from(`${text}\n`, "utf8")))) {
+      return { ok: false, reason: "unsupported_pic_fixture_encoding" };
+    }
+  } catch {
+    return { ok: false, reason: "unsupported_pic_fixture_encoding" };
+  }
+
+  if (proposal.protocol !== "PIC/1.0") {
+    return { ok: false, reason: "unsupported_pic_protocol" };
+  }
   const action = proposal.action;
   if (!isRecord(action) || action.tool !== "light.flash" || !isRecord(action.args)) {
     return { ok: false, reason: "invalid_pic_action" };
@@ -165,9 +196,14 @@ export function verifyPinnedPicApprovalBytes(
     return { ok: false, reason: "invalid_pic_owner_public_key" };
   }
 
+  let signedBytes: Buffer;
   try {
+    signedBytes = jcsCanonicalBytes(attestation);
+    if (evidence.payload !== signedBytes.toString("utf8")) {
+      return { ok: false, reason: "unsupported_pic_fixture_attestation_encoding" };
+    }
     const signature = Buffer.from(evidence.signature, "base64");
-    if (!verify(null, jcsCanonicalBytes(attestation), ownerPublicKey, signature)) {
+    if (!verify(null, signedBytes, ownerPublicKey, signature)) {
       return { ok: false, reason: "invalid_pic_owner_signature" };
     }
   } catch {
@@ -226,12 +262,40 @@ export function verifyPinnedPicApprovalBytes(
     return { ok: false, reason: "pic_attestation_expired_at_reference_instant" };
   }
 
+  // Do not broaden the accepted native shapes: only the pinned proposal and
+  // an independently signed change of expiry are admitted by this example.
+  const pinnedRaw = readFileSync(PIC_PROPOSAL_PATH);
+  if (pinnedRaw.byteLength !== PIC_RAW_BYTES || sha256Hex(pinnedRaw) !== PIC_RAW_SHA256) {
+    return { ok: false, reason: "upstream_fixture_digest_mismatch" };
+  }
+  const pinned = parseJsonObject(pinnedRaw.toString("utf8"), "pinned PIC proposal");
+  const pinnedEvidence = (pinned.evidence as JsonRecord[])[0];
+  const pinnedAttestation = parseJsonObject(String(pinnedEvidence.payload), "pinned PIC attestation");
+  const pinnedSignedBytes = jcsCanonicalBytes(pinnedAttestation);
+  if (pinnedSignedBytes.byteLength !== PIC_ATTESTATION_BYTES
+    || sha256Hex(pinnedSignedBytes) !== PIC_ATTESTATION_SHA256) {
+    return { ok: false, reason: "pinned_pic_attestation_digest_mismatch" };
+  }
+  const normalized = clone(proposal);
+  const normalizedEvidence = (normalized.evidence as JsonRecord[])[0];
+  normalizedEvidence.payload = pinnedEvidence.payload;
+  normalizedEvidence.signature = pinnedEvidence.signature;
+  const normalizedAttestation = { ...attestation, expires_at: pinnedAttestation.expires_at };
+  if (!jcsCanonicalBytes(normalized).equals(jcsCanonicalBytes(pinned))
+    || !jcsCanonicalBytes(normalizedAttestation).equals(jcsCanonicalBytes(pinnedAttestation))) {
+    return { ok: false, reason: "unsupported_pic_fixture_variant" };
+  }
+
+  const rawDigest = sha256Hex(raw);
   return {
     ok: true,
     binding: {
-      proposal_sha256: `sha256:${PIC_RAW_SHA256}`,
-      proposal_bytes: PIC_RAW_BYTES,
-      upstream_git_blob_sha: PIC_UPSTREAM_GIT_BLOB_SHA,
+      proposal_sha256: `sha256:${rawDigest}`,
+      proposal_bytes: raw.byteLength,
+      upstream_git_blob_sha: rawDigest === PIC_RAW_SHA256 && raw.byteLength === PIC_RAW_BYTES
+        ? PIC_UPSTREAM_GIT_BLOB_SHA : null,
+      pic_attestation_sha256: `sha256:${sha256Hex(signedBytes)}`,
+      owner_public_key_sha256: `sha256:${sha256Hex(ownerPublicKey.export({ format: "der", type: "spki" }))}`,
       approval_id: args.approval_id,
       tool: action.tool,
       device_id: args.device_id,
@@ -253,9 +317,11 @@ export function controllerReceiptDigest(receipt: JsonRecord): string {
   return sha256Jcs(receipt);
 }
 
+type ControllerDecision = "executed" | "retry_recognized" | "different_signed_approval";
+
 export function createControllerClaim(options: {
   binding: PicApprovalBinding;
-  decision: "executed" | "retry_recognized";
+  decision: ControllerDecision;
   deliveryIndex: number;
   priorReceipt?: JsonRecord;
 }): JsonRecord {
@@ -275,7 +341,9 @@ export function createControllerClaim(options: {
       approval_id: binding.approval_id,
       tool: binding.tool,
       args_digest: binding.pic_args_digest,
+      attestation_sha256: binding.pic_attestation_sha256,
       owner_key_id: binding.owner_key_id,
+      owner_public_key_sha256: binding.owner_public_key_sha256,
     },
     delivery: {
       index: deliveryIndex,
@@ -326,6 +394,9 @@ function validateControllerIdentity(
 ): string | null {
   const controller = observation.controller;
   if (!isRecord(controller)) return "invalid_controller_identity";
+  if (controller.controller_id !== "pic-light-controller-synthetic-device-a") {
+    return "controller_id_mismatch";
+  }
   if (controller.device_id !== expected.device_id) {
     return "controller_device_mismatch";
   }
@@ -365,6 +436,9 @@ function validateExecutedClaimSemantics(
     return { ok: false, reason: "delivery_binding_mismatch" };
   }
 
+  if (deliveryIndex !== 1) {
+    return { ok: false, reason: "fixture_execution_requires_first_delivery" };
+  }
   if (observation.decision !== "executed") {
     return { ok: false, reason: "controller_decision_mismatch" };
   }
@@ -409,6 +483,12 @@ function validatePicBinding(value: unknown, expected: PicApprovalBinding): strin
   if (value.args_digest !== expected.pic_args_digest) {
     return "pic_args_digest_mismatch";
   }
+  if (value.attestation_sha256 !== expected.pic_attestation_sha256) {
+    return "pic_attestation_digest_mismatch";
+  }
+  if (value.owner_public_key_sha256 !== expected.owner_public_key_sha256) {
+    return "pic_owner_public_key_digest_mismatch";
+  }
   if (value.owner_key_id !== expected.owner_key_id) {
     return "pic_owner_key_id_mismatch";
   }
@@ -421,9 +501,12 @@ export function validateControllerReceipt(
   independentlySuppliedControllerPublicKeyPem: string,
   expected: {
     binding: PicApprovalBinding;
-    decision: "executed" | "retry_recognized";
+    decision: ControllerDecision;
     deliveryIndex: number;
     priorReceipt?: JsonRecord;
+    // Independently verified binding for the exact earlier delivery; same-byte
+    // callers may omit this only when the prior binding equals the current one.
+    priorBinding?: PicApprovalBinding;
   },
 ): FixtureResult {
   const envelope = verifyInteropV02Receipt(
@@ -488,11 +571,16 @@ export function validateControllerReceipt(
     );
   }
 
+  if (expected.deliveryIndex !== 2) {
+    return { ok: false, reason: "fixture_observation_requires_second_delivery" };
+  }
   if (observation.execution_count_delta !== 0) {
-    return { ok: false, reason: "retry_must_not_claim_execution" };
+    return { ok: false, reason: expected.decision === "retry_recognized"
+      ? "retry_must_not_claim_execution" : "different_approval_must_not_claim_execution" };
   }
   if (hasOwn(observation, "observed_call")) {
-    return { ok: false, reason: "retry_must_not_claim_new_call" };
+    return { ok: false, reason: expected.decision === "retry_recognized"
+      ? "retry_must_not_claim_new_call" : "different_approval_must_not_claim_new_call" };
   }
   if (!expected.priorReceipt) {
     return { ok: false, reason: "retry_requires_expected_prior_receipt" };
@@ -513,9 +601,10 @@ export function validateControllerReceipt(
     return { ok: false, reason: "invalid_prior_controller_receipt" };
   }
 
+  const priorBinding = expected.priorBinding ?? expected.binding;
   const priorExecutionResult = validateExecutedClaimSemantics(
     priorClaim,
-    expected.binding,
+    priorBinding,
     expected.deliveryIndex - 1,
   );
   if (!priorExecutionResult.ok) {
@@ -523,6 +612,19 @@ export function validateControllerReceipt(
       ok: false,
       reason: `prior_${priorExecutionResult.reason}`,
     };
+  }
+
+  // The raw bytes identify a delivery, not a signed authorization. Compare
+  // verified owner key + approval ID + signed object across the two deliveries.
+  if (priorBinding.owner_public_key_sha256 !== expected.binding.owner_public_key_sha256
+    || priorBinding.owner_key_id !== expected.binding.owner_key_id
+    || priorBinding.approval_id !== expected.binding.approval_id
+    || priorBinding.device_id !== expected.binding.device_id) {
+    return { ok: false, reason: "prior_approval_context_mismatch" };
+  }
+  const sameApproval = priorBinding.pic_attestation_sha256 === expected.binding.pic_attestation_sha256;
+  if ((expected.decision === "retry_recognized") !== sameApproval) {
+    return { ok: false, reason: "approval_identity_decision_mismatch" };
   }
 
   const priorRef = observation.prior_controller_receipt;
