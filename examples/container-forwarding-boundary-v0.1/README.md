@@ -114,3 +114,5 @@ real product-reported negative first-hop case accompanied by independently
 verified synthetic server-side records, not a fully established native
 cross-system binding. The proposed inline HTML recognition control is a
 separate experiment; HTML recognition must never satisfy request evidence.
+
+A separate [HTML-only declaration control](paperloo-html-declaration-control/README.md) is hosted and awaiting the collaborator's native captures. It has no forwarding or new receipts.

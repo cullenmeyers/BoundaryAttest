@@ -142,3 +142,22 @@ test("collaborator-reported audit excerpts preserve missing first hop despite va
   }
   assert.notEqual(digests[0], digests[1]);
 });
+
+test("HTML declaration control changes only an inert comment and cannot establish a request", () => {
+  const directory = "examples/container-forwarding-boundary-v0.1/paperloo-html-declaration-control/";
+  const baseline = readFileSync(directory + "baseline.html", "utf8");
+  const marker = readFileSync(directory + "marker.html", "utf8");
+  assert.equal(marker, baseline.replace("</body>", "<!-- GTM-0000000 -->\n</body>"));
+  assert.doesNotMatch(baseline, /GTM-[A-Za-z0-9]{4,}/);
+  assert.equal((marker.match(/GTM-[A-Za-z0-9]{4,}/g) ?? []).length, 1);
+  for (const page of [baseline, marker]) {
+    assert.doesNotMatch(page, /<(?:script|iframe|img|link|object|embed|form)\b|\b(?:src|href)\s*=|https?:\/\//i);
+  }
+
+  // Synthetic eligible report shape, not a native Paperloo result.
+  // An exact first-hop URL in trackersDeclared is still only declared, not observed.
+  const origin = "https://fixture.invalid";
+  const nativeShape = { ...report(origin), trackers: [],
+    trackersDeclared: [{ name: "Google Tag Manager", evidenceKind: "html", evidence: origin + "/container.js" }] };
+  assert.deepEqual(firstHop(nativeShape, origin), { result: "not_established", reason: "request_not_exposed" });
+});
