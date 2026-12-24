@@ -2,9 +2,11 @@
 
 Yassine supplied the frozen HTML in `index.html` and described the existing
 customer-facing report fields. We do not add fields to his native format.
-The actual product report has not yet been captured or verified. Local tests
-use synthetic report-shaped objects and assume `collection.mode: "render"`;
-that exact value must be confirmed from his real report before accepting it.
+Local tests initially used synthetic report-shaped objects and assumed
+`collection.mode: "render"`. The collaborator subsequently supplied audit
+endpoint excerpts with mode `browser` (see the capture section below); those
+are not the complete original report bytes. The synthetic positive adapter
+is not promoted to a native product adapter.
 
 ## Local test
 
@@ -49,7 +51,7 @@ window and collect both logs immediately, since hosted logs can expire.
 A test key is not production authority. Do not deploy with real user data,
 a dynamic destination, or real vendor endpoints.
 
-No public deployment or native report is assumed by these tests. Neither
+No public deployment or native report is required for the local HTTP tests. Neither
 the receipt nor the browser capture proves downstream compliance, vendor
 processing, actual user consent, or complete network observation. The
 destination record is experimental ground truth, not another receipt.
@@ -78,6 +80,37 @@ retention on this plan is short (one hour); collect logs promptly. Ignore
 preflight events; if there is no positive first-hop evidence in the shipped
 report or multiple deliveries cannot be disambiguated in the capture window,
 return not_established. Do not add new product report fields or use the URL
-alone as a unique request identifier. The two intentionally distinct origins
-are the only expected URL difference; compare the observed first-hop shape,
-not whole-report equality.
+alone as a unique request identifier. The intentionally distinct origins change the URLs; timings may also differ.
+Compare the observed first-hop evidence shape, not whole-report equality.
+
+## Collaborator capture (2026-12-24 UTC)
+
+Yassine reported two audit-endpoint captures and supplied their JSON excerpts
+and timestamps after explaining that the free-check links were session-bound.
+The excerpts in `native-capture-correlation.json` are transcribed from his
+reply, not independently downloaded original report bytes, and are not signed
+by the product. The quoted product compliance verdict is preserved without
+interpreting it as a BoundaryAttest verification or consent verdict.
+
+| Run | Report scan time (UTC) | Container observation | Destination bytes | Joined result |
+| --- | --- | --- | --- | --- |
+| baseline | 02:11:00.547 | 02:10:56.695 | 16 | not_established |
+| changed | 02:13:12.328 | 02:13:08.454 | 15 | not_established |
+
+The Vercel runtime-log query returned one container record and one destination
+record in each reported capture window. Both signed container records verify
+under the original pinned experimental public key; the separate destination
+logs match delivery ID, signed digest and byte count, and the two fixed
+payloads differ. Temporal correlation does not prove the browser request's
+identity: the report excerpts expose no first-hop request URL. Both have
+empty tracker, cookie, and pre-consent non-essential request lists; their
+URLs and durations differ. No inference of absence or legal compliance is
+made. The current synthetic adapter also fails capture eligibility because
+the audit excerpts use a different shape and do not expose the full
+render/settle metadata. We do not manufacture these fields.
+
+The final joined result remains `not_established` for each run. This is a
+real product-reported negative first-hop case accompanied by independently
+verified synthetic server-side records, not a fully established native
+cross-system binding. The proposed inline HTML recognition control is a
+separate experiment; HTML recognition must never satisfy request evidence.

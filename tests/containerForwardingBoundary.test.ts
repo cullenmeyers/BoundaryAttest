@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { generateKeyPairSync } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import { test } from "node:test";
 import { createInteropV02Receipt, verifyInteropV02Receipt } from "../src/interopV02.js";
@@ -99,4 +100,45 @@ test("native-report seam fails closed on absent evidence, HTML-only evidence, st
   ]) assert.equal(firstHop(variant, origin).result, "not_established");
   assert.equal(firstHop({ ...original, trackers: [],
     gating: { nonEssentialRequestsBeforeConsent: [{ name: "synthetic", url: origin + "/container.js" }] } }, origin).result, "observed");
+});
+
+test("collaborator-reported audit excerpts preserve missing first hop despite valid hosted forwarding", () => {
+  const input = JSON.parse(readFileSync("examples/container-forwarding-boundary-v0.1/native-capture-correlation.json", "utf8"));
+  assert.equal(input.variants.length, 2);
+  const digests: string[] = [];
+  for (const variant of input.variants) {
+    assert.equal(variant.containerRecords.length, 1);
+    assert.equal(variant.destinationRecords.length, 1);
+    const container = variant.containerRecords[0];
+    const destination = variant.destinationRecords[0];
+    const receipt = container.receipt;
+    const observed = destination.observation;
+    const fixture = receipt.claim.fixture;
+    const wire = JSON.stringify(receipt);
+    assert.deepEqual(verifyInteropV02Receipt(wire, input.publicKeyPem), { ok: true });
+    assert.equal(fixture.origin, variant.origin);
+    assert.equal(fixture.requestUrl, variant.origin + "/container.js");
+    assert.equal(receipt.claim.event_id, observed.deliveryId);
+    assert.deepEqual(fixture.destinationObservation, observed);
+    assert.equal(fixture.outboundBodySha256, observed.bodySha256);
+    assert.equal(fixture.outboundBytes, observed.byteLength);
+    const expectedBody = variant.mode === "baseline" ? EXPECTED_BODY : CHANGED_BODY;
+    assert.equal(observed.bodySha256, sha256(expectedBody));
+    assert.equal(observed.byteLength, Buffer.byteLength(expectedBody));
+    digests.push(observed.bodySha256);
+    for (const time of [container.loggedAt, destination.loggedAt]) {
+      assert.ok(Date.parse(time) >= Date.parse(variant.captureWindow.queued));
+      assert.ok(Date.parse(time) <= Date.parse(variant.captureWindow.scanned));
+    }
+    const excerpt = variant.auditEndpointExcerpt;
+    assert.equal(excerpt.collection.mode, "browser");
+    assert.deepEqual(excerpt.trackers, []);
+    assert.deepEqual(excerpt.gating.nonEssentialRequestsBeforeConsent, []);
+    assert.equal(firstHop(excerpt, variant.origin).result, "not_established");
+    const registry: Signer[] = [{ publicPem: input.publicKeyPem, role: "container", origin: variant.origin }];
+    // Even allowing the selected window for the experiment cannot fill the missing first hop.
+    assert.equal(verifyForwarding(wire, registry, { origin: variant.origin, mode: variant.mode,
+      destination: fixture.destination }, observed, excerpt, true), "not_established");
+  }
+  assert.notEqual(digests[0], digests[1]);
 });
