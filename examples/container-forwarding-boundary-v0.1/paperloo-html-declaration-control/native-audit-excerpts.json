@@ -1,0 +1,51 @@
+{
+  "kind": "collaborator-reported-native-audit-endpoint-excerpts",
+  "source": {
+    "collaborator": "Yassine Mohamed Ali",
+    "channel": "AI Lounge thread",
+    "engineVersion": "2026-12-23.3",
+    "unchangedEngineReported": true,
+    "originalReportBytesAvailable": false,
+    "signedNativeReport": false
+  },
+  "variants": [
+    {
+      "mode": "baseline",
+      "url": "https://boundaryattest-forwarding-fixture-20261223-ffo3nq1cc.vercel.app/",
+      "captureWindow": {
+        "queued": "2026-12-24T04:10:48Z",
+        "finished": "2026-12-24T04:11:28Z",
+        "scanned": "2026-12-24T04:11:28.483Z"
+      },
+      "auditEndpointExcerpt": {
+        "trackers": [],
+        "trackersDeclaredNotLoaded": [],
+        "warnings": [],
+        "complianceVerdict": "established"
+      }
+    },
+    {
+      "mode": "marker",
+      "url": "https://boundaryattest-forwarding-fixture-20261223-md01xms2s.vercel.app/",
+      "captureWindow": {
+        "queued": "2026-12-24T04:10:50Z",
+        "finished": "2026-12-24T04:11:35Z",
+        "scanned": "2026-12-24T04:11:35.789Z"
+      },
+      "auditEndpointExcerpt": {
+        "trackers": [],
+        "trackersDeclaredNotLoaded": [
+          {
+            "src": "GTM-0000000",
+            "name": "Google Tag Manager",
+            "domain": "",
+            "category": "Tag Management"
+          }
+        ],
+        "warnings": [],
+        "complianceVerdict": "established"
+      }
+    }
+  ],
+  "interpretation": "Source declaration only; neither excerpt exposes a tracker request. The native complianceVerdict is retained without interpreting it as BoundaryAttest verification, execution, full capture eligibility, proof of absence, or legal compliance. The endpoint did not expose evidenceKind or the predicted warning. No new receipt."
+}

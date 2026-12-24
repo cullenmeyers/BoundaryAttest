@@ -1,0 +1,37 @@
+{
+  "kind": "static-html-declaration-control-preflight",
+  "nativeCapture": null,
+  "expectedNativeResults": {
+    "baseline": {
+      "trackers": [],
+      "trackersDeclared": []
+    },
+    "marker": {
+      "trackers": [],
+      "trackersDeclared": "Google Tag Manager, evidenceKind html; declared-but-not-fetched warning"
+    }
+  },
+  "variants": [
+    {
+      "mode": "baseline",
+      "url": "https://boundaryattest-forwarding-fixture-20261223-ffo3nq1cc.vercel.app/",
+      "deploymentId": "dpl_FFvg3StXBi4285hP8gVYudyTL6rn",
+      "httpStatus": 200,
+      "exactSourceMatch": true,
+      "htmlBytes": 351,
+      "contentSecurityPolicy": "default-src 'none'; script-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'",
+      "previewFeedbackInjected": false
+    },
+    {
+      "mode": "marker",
+      "url": "https://boundaryattest-forwarding-fixture-20261223-md01xms2s.vercel.app/",
+      "deploymentId": "dpl_3mgnmzbTnetyuWvh123JPHzhDEKA",
+      "httpStatus": 200,
+      "exactSourceMatch": true,
+      "htmlBytes": 372,
+      "contentSecurityPolicy": "default-src 'none'; script-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'",
+      "previewFeedbackInjected": false
+    }
+  ],
+  "scope": "No active script or vendor endpoint, no server forwarding, no new signature. Native expected outcomes are collaborator-provided expectations, not measured results."
+}
