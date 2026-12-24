@@ -161,3 +161,25 @@ test("HTML declaration control changes only an inert comment and cannot establis
     trackersDeclared: [{ name: "Google Tag Manager", evidenceKind: "html", evidence: origin + "/container.js" }] };
   assert.deepEqual(firstHop(nativeShape, origin), { result: "not_established", reason: "request_not_exposed" });
 });
+
+test("reported native HTML declaration control preserves the shipped lists and no request evidence", () => {
+  const dir = "examples/container-forwarding-boundary-v0.1/paperloo-html-declaration-control/";
+  const input = JSON.parse(readFileSync(dir + "native-audit-excerpts.json", "utf8"));
+  const preflight = JSON.parse(readFileSync(dir + "hosted-preflight.json", "utf8"));
+  assert.equal(input.source.engineVersion, "2026-12-23.3");
+  assert.equal(input.source.originalReportBytesAvailable, false);
+  assert.equal(input.source.signedNativeReport, false);
+  assert.deepEqual(input.variants.map((v: { mode: string }) => v.mode), ["baseline", "marker"]);
+  for (const variant of input.variants) {
+    const hosted = preflight.variants.find((v: { mode: string }) => v.mode === variant.mode);
+    assert.equal(variant.url, hosted.url);
+    const excerpt = variant.auditEndpointExcerpt;
+    assert.deepEqual(excerpt.trackers, []);
+    assert.deepEqual(excerpt.warnings, []);
+    assert.equal(excerpt.complianceVerdict, "established");
+    assert.deepEqual(excerpt.trackersDeclaredNotLoaded, variant.mode === "baseline" ? [] : [
+      { src: "GTM-0000000", name: "Google Tag Manager", domain: "", category: "Tag Management" },
+    ]);
+    assert.equal(firstHop(excerpt, new URL(variant.url).origin).result, "not_established");
+  }
+});

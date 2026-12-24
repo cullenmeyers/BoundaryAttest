@@ -115,4 +115,4 @@ verified synthetic server-side records, not a fully established native
 cross-system binding. The proposed inline HTML recognition control is a
 separate experiment; HTML recognition must never satisfy request evidence.
 
-A separate [HTML-only declaration control](paperloo-html-declaration-control/README.md) is hosted and awaiting the collaborator's native captures. It has no forwarding or new receipts.
+A separate [HTML-only declaration control](paperloo-html-declaration-control/README.md) has collaborator-reported native endpoint results: declaration-only recognition with empty observed trackers on both variants. It has no forwarding or new receipts; the native verdict is not a BoundaryAttest decision.
