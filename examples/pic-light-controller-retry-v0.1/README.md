@@ -47,10 +47,11 @@ delivery 2
 
 BoundaryAttest does **not** wrap the PIC approval or replace PIC verification.
 
-Instead, this fixture models two controller-owned Interop v0.2 claims:
+Instead, this fixture models controller-owned Interop v0.2 claims:
 
 1. `executed` — the controller key says it executed the approved command on delivery 1.
-2. `retry_recognized` — the same controller key says delivery 2 matched the same approval/command and caused no new execution; this claim references the first controller receipt by event id + RFC 8785/JCS SHA-256 digest.
+2. `retry_recognized` — the same controller key says delivery 2 matched the same verified owner and canonical signed approval and caused no new execution; this claim references the first controller receipt by event id + RFC 8785/JCS SHA-256 digest.
+3. `different_signed_approval` — delivery 2 presents a different valid signed object under the same owner and approval ID. The controller observation references the first receipt but asserts zero additional executions. It does not decide whether the new approval supersedes the old one or authorizes another execution.
 
 The useful downstream fact is therefore not merely “the same approval was delivered twice.” It is the controller's attributable statement that the two deliveries corresponded to one execution.
 
@@ -65,23 +66,71 @@ The useful downstream fact is therefore not merely “the same approval was deli
 - evidence form and owner key id; and
 - expiry at the public bundle's reference instant.
 
-That is only an interoperability check for this pinned public vector. It is **not** a replacement implementation of the PIC SDK or a claim that BoundaryAttest owns PIC semantics.
+That is only an interoperability check for this pinned public vector and the narrowly scoped generated variants below. It is **not** a replacement implementation of the PIC SDK or a claim that BoundaryAttest owns PIC semantics.
 
 ## Controller receipt shape
 
 Each signed claim binds:
 
 - raw-byte SHA-256 + byte length of the exact PIC proposal;
-- upstream PIC Git blob SHA;
+- upstream PIC Git blob SHA (only for the original exact bytes; null for generated deliveries);
+- SHA-256 of the canonical PIC-ATT/1.0 object verified under the owner key;
+- SHA-256 of the independently supplied owner's DER/SPKI public key;
 - PIC approval id;
 - PIC tool name;
 - the native PIC signed `args_digest`;
 - delivery index;
 - controller decision;
 - execution-count delta; and
-- for a retry, the prior controller receipt event id + digest.
+- for either follow-up observation, the prior controller receipt event id + digest, checked against the independently verified earlier delivery binding.
 
 The expected controller public key is supplied independently to the verifier.
+
+## Approval identity versus delivery identity
+
+Independent review by Fabio Marcello Salvadori identified that raw proposal
+bytes are not the signed approval itself. The pinned canonical attestation is
+399 bytes, SHA-256:
+
+```
+dedc81c6405d0c029b7bd7ed2e22fbf933463644d5e383ea363660af0601b340
+```
+
+The new signed controller fields are `pic_approval.attestation_sha256` and
+`pic_approval.owner_public_key_sha256` (the latter is SHA-256 of the DER/SPKI
+public key, not the human-readable PIC key ID). Compare these together with
+the signed approval ID/args context, after verifying each proposal under the
+independently selected owner key. Equality of signed-message digests means
+the same canonical message, not necessarily the same signature bytes or
+proof of the same real-world approval event.
+
+| Delivery 2 | Raw digest vs. delivery 1 | Canonical signed object | Controller decision | New executions |
+| --- | --- | --- | --- | --- |
+| Exact replay | same | same | retry_recognized | 0 |
+| JSON reserialization | different | same | retry_recognized | 0 |
+| Later expiry, signed again with the public test key | different | different | different_signed_approval | 0 |
+
+The independent raw pin remains mandatory for the original upstream vector.
+`verifyPicDeliveryBytes` is a separate, deliberately limited check of the
+pinned proposal and generated reserialization/expiry variants: compact,
+two-space pretty or canonical outer JSON (optional final newline), canonical
+signed payload, and otherwise the same proposal/attestation fields as the
+pinned example. It does not implement general PIC acceptance or dispatch a
+device. The later-expiry control uses the publicly documented RFC 8032 test
+seed; no production signing material is used. Both exact deliveries are
+checked separately and neither generated variant is claimed to be the
+upstream Git blob.
+
+The controller verifier requires the independently derived prior binding for
+a changed raw delivery; the same-byte case can reuse the current binding.
+It revalidates the prior signed execution against that prior binding, then
+compares approval identity across the two records. A second execution is
+outside this two-delivery fixture. This is not a general replay cache,
+re-authorization rule, lifecycle rule or exactly-once execution protocol.
+
+The originally generated example receipts without the two new fields are not
+accepted by this revised fixture validator; the Interop v0.2 envelope and
+native PIC vector remain unchanged.
 
 ## Proof boundary
 
@@ -101,7 +150,13 @@ PIC remains authoritative for the original approval. The controller remains the 
 
 The runnable fixture rejects:
 
-- changed PIC proposal bytes;
+- changed pinned PIC proposal bytes (original artifact pin stays strict);
+- mutated arguments, unsigned expiry changes, invalid owner keys and ambiguous generated encodings;
+- re-spaced signed payloads with the original valid signature (`unsupported_pic_fixture_attestation_encoding`); this is a fixture encoding limit, not a native PIC rejection;
+- changed arguments with a matching updated signed digest and intent, re-signed under the same test owner and approval ID (`unsupported_pic_fixture_variant`); this is a fixture scope limit, not a claim about native PIC acceptance;
+- a valid changed signed approval mislabeled as a retry, or a reserialization mislabeled as a different approval;
+- unbound or substituted approval digests/owner key fingerprints;
+- second-delivery execution claims or a different-approval observation claiming a new effect;
 - a controller receipt bound to the wrong PIC `args_digest`;
 - a controller observation naming a different device than the PIC-approved device;
 - a retry receipt whose prior-receipt digest is wrong;
