@@ -1,0 +1,25 @@
+{
+  "source": {
+    "repository": "sqrrl-lab/Agent-Reasoning-Provenance_ARP_Hyperion_CoRI",
+    "revision": "52e05903d6f1ce3dbc7fe3496b9c56bbb70180b0",
+    "path": "conformance/v0.1/expected.json",
+    "note": "Pinned upstream expected native ARP verdicts. BoundaryAttest does not execute the ARP verifier."
+  },
+  "cases": {
+    "V01": {
+      "tier1": true,
+      "failed_step": null,
+      "tier2": "accept"
+    },
+    "V05": {
+      "tier1": true,
+      "failed_step": null,
+      "tier2": "modify"
+    },
+    "V06": {
+      "tier1": false,
+      "failed_step": 2,
+      "tier2": null
+    }
+  }
+}
