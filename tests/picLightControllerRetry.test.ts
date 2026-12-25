@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { createPrivateKey, createPublicKey, generateKeyPairSync, sign } from "node:crypto";
+import { createHash, createPrivateKey, createPublicKey, generateKeyPairSync, sign, verify } from "node:crypto";
 import { jcsCanonicalBytes } from "../src/jcs.js";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -434,4 +434,51 @@ test("matching owner key label is not proof that two approvals use the same veri
   const receipt = createControllerReceipt(createControllerClaim(expected), controllerPrivate);
   assert.deepEqual(validateControllerReceipt(JSON.stringify(receipt), controllerPublic, expected),
     { ok: false, reason: "prior_approval_context_mismatch" });
+});
+
+test("fixture refuses a re-spaced attestation payload despite the unchanged canonical message and valid owner signature", () => {
+  const ownerKey = readFileSync(PIC_OWNER_KEY, "utf8").trim();
+  const ownerPublic = createPublicKey(testOwnerKey);
+  assert.equal(ownerPublic.export({ format: "der", type: "spki" }).subarray(-32).toString("hex"), ownerKey);
+  const next = proposal();
+  const evidence = next.evidence[0];
+  const originalPayload = evidence.payload;
+  const originalSignature = evidence.signature;
+  const attestation = JSON.parse(originalPayload) as Record<string, unknown>;
+  evidence.payload = JSON.stringify(attestation, null, 2);
+  assert.notEqual(evidence.payload, originalPayload);
+  const canonical = jcsCanonicalBytes(JSON.parse(evidence.payload));
+  assert.deepEqual(canonical, Buffer.from(originalPayload, "utf8"));
+  assert.equal(evidence.signature, originalSignature);
+  assert.ok(verify(null, canonical, ownerPublic, Buffer.from(originalSignature, "base64")));
+  assert.deepEqual(verifyPicDeliveryBytes(Buffer.from(JSON.stringify(next)), ownerKey),
+    { ok: false, reason: "unsupported_pic_fixture_attestation_encoding" });
+});
+
+test("fixture refuses changed arguments re-signed by the same owner under the same approval ID", () => {
+  const ownerKey = readFileSync(PIC_OWNER_KEY, "utf8").trim();
+  const ownerPublic = createPublicKey(testOwnerKey);
+  assert.equal(ownerPublic.export({ format: "der", type: "spki" }).subarray(-32).toString("hex"), ownerKey);
+  const next = proposal();
+  const action = next.action as Record<string, unknown>;
+  const args = action.args as Record<string, unknown>;
+  const approvalId = args.approval_id;
+  const evidence = next.evidence[0];
+  const attestation = JSON.parse(evidence.payload) as Record<string, unknown>;
+  const originalArgsDigest = attestation.args_digest;
+  const originalSignature = evidence.signature;
+  args.duration_s = 1;
+  const intent = "Flash device-a for 1 second per owner approval appr-bundle-flash-2s-v1.";
+  next.intent = intent;
+  attestation.args_digest = createHash("sha256").update(jcsCanonicalBytes(args)).digest("hex");
+  attestation.intent_digest = createHash("sha256").update(intent, "utf8").digest("hex");
+  const canonical = jcsCanonicalBytes(attestation);
+  evidence.payload = canonical.toString("utf8");
+  evidence.signature = sign(null, canonical, testOwnerKey).toString("base64");
+  assert.equal(args.approval_id, approvalId);
+  assert.notEqual(attestation.args_digest, originalArgsDigest);
+  assert.notEqual(evidence.signature, originalSignature);
+  assert.ok(verify(null, canonical, ownerPublic, Buffer.from(evidence.signature, "base64")));
+  assert.deepEqual(verifyPicDeliveryBytes(Buffer.from(JSON.stringify(next)), ownerKey),
+    { ok: false, reason: "unsupported_pic_fixture_variant" });
 });

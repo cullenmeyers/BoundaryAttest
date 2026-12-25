@@ -152,6 +152,8 @@ The runnable fixture rejects:
 
 - changed pinned PIC proposal bytes (original artifact pin stays strict);
 - mutated arguments, unsigned expiry changes, invalid owner keys and ambiguous generated encodings;
+- re-spaced signed payloads with the original valid signature (`unsupported_pic_fixture_attestation_encoding`); this is a fixture encoding limit, not a native PIC rejection;
+- changed arguments with a matching updated signed digest and intent, re-signed under the same test owner and approval ID (`unsupported_pic_fixture_variant`); this is a fixture scope limit, not a claim about native PIC acceptance;
 - a valid changed signed approval mislabeled as a retry, or a reserialization mislabeled as a different approval;
 - unbound or substituted approval digests/owner key fingerprints;
 - second-delivery execution claims or a different-approval observation claiming a new effect;
