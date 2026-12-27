@@ -1,0 +1,46 @@
+[
+  {
+    "workspaceId": "synthetic-workspace",
+    "toolCallId": "call-incident-1",
+    "id": "event-1",
+    "timestamp": "2026-12-27T12:00:00.000Z",
+    "type": "tool_call.submitted",
+    "actor": "synthetic-agent",
+    "data": {
+      "synthetic": true,
+      "note": "[REDACTED]"
+    },
+    "eventHash": "74bf6bd196715c02ab88000e91f46f38dfb51e66eb2da44ee083082fc6e81ba7"
+  },
+  {
+    "workspaceId": "synthetic-workspace",
+    "toolCallId": "call-incident-1",
+    "id": "event-2",
+    "timestamp": "2026-12-27T12:01:00.000Z",
+    "type": "approval.approved",
+    "actor": "synthetic-reviewer",
+    "approvalId": "approval-1",
+    "data": {
+      "synthetic": true
+    },
+    "previousEventHash": "74bf6bd196715c02ab88000e91f46f38dfb51e66eb2da44ee083082fc6e81ba7",
+    "eventHash": "ad3b30396d8d8e4f701ad5f82c469d053c80928c46367dfd6cdc6c4d50bb6b25"
+  },
+  {
+    "workspaceId": "synthetic-workspace",
+    "toolCallId": "call-incident-1",
+    "id": "event-3",
+    "timestamp": "2026-12-27T12:02:00.000Z",
+    "type": "execution.attempt_completed",
+    "actor": "synthetic-runner",
+    "approvalId": "approval-1",
+    "data": {
+      "synthetic": true,
+      "attemptId": "attempt-1",
+      "grantId": "grant-1",
+      "outcome": "executed"
+    },
+    "previousEventHash": "ad3b30396d8d8e4f701ad5f82c469d053c80928c46367dfd6cdc6c4d50bb6b25",
+    "eventHash": "c892eb9ee55f39528f8434680dc87f992b18bb80c327531413bec4e1a7327f1b"
+  }
+]

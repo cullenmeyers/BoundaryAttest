@@ -1,0 +1,19 @@
+{
+  "deployment_id": "synthetic-actionproxy-exporter",
+  "workspace_id": "synthetic-workspace",
+  "format": "siem",
+  "media_type": "application/x-ndjson",
+  "endpoint": "/v1/audit/export",
+  "filters": {
+    "tool_call_id": "call-incident-1",
+    "from": "2026-12-27T12:00:00.000Z",
+    "to": "2026-12-27T12:05:00.000Z"
+  },
+  "redaction": {
+    "mode": "fixture-only",
+    "paths": [
+      "data.note"
+    ],
+    "replacement": "[REDACTED]"
+  }
+}
