@@ -1,0 +1,1144 @@
+{
+  "results": [
+    {
+      "case": "case_1_correlated_evidence",
+      "correlator_verdict": "CORRELATED_EVIDENCE",
+      "aegis": {
+        "wal_mode": "wal",
+        "audit_chain_ok": true,
+        "commit_count": 1,
+        "denied_events": [],
+        "denied_verdicts": [],
+        "attempt_id": "prop-corr-01",
+        "cause_hint": "sha256:be707bd53af7c4b68841e69e458ef871746b4c2a97686763825b5145983f4d49"
+      },
+      "orunmila": {
+        "verify_ok": true,
+        "session_verdict": "clean",
+        "watch_proven": true,
+        "watch_why": null,
+        "sentinel_status": "saw",
+        "net_change_after": "sha256:40ef1fe88a05b4a4a7fc8319b0eb6a2aa54c6597b3053e0a63789af729110156",
+        "marker_exists_on_disk": true
+      },
+      "cross_check": {
+        "expected_marker_sha256": "sha256:40ef1fe88a05b4a4a7fc8319b0eb6a2aa54c6597b3053e0a63789af729110156",
+        "observed_marker_sha256": "sha256:40ef1fe88a05b4a4a7fc8319b0eb6a2aa54c6597b3053e0a63789af729110156",
+        "digest_match": true
+      },
+      "excerpts": {
+        "aegis_telemetry_v1": [
+          {
+            "source_event_id": 1,
+            "trace_id": "trace-case_1_correlated_evidence",
+            "span_id": "span-bb31d58d76934f0b",
+            "event_type": "EPOCH_COMMIT",
+            "verdict": "COMMIT",
+            "timestamp_unix": 1796598317,
+            "tenant_id": "tenant-seam",
+            "latency_ms": 5.1186,
+            "tokens_used": 250,
+            "parent_span_id": "span-seam-root",
+            "attempt_id": "prop-corr-01",
+            "biba_integrity": "HIGH",
+            "payload": {
+              "audit_hash": "5428dba9795b248f57ffc09ca13f1151eb835af4652cd5946f66f3307219f2c9",
+              "cause_hint": "sha256:be707bd53af7c4b68841e69e458ef871746b4c2a97686763825b5145983f4d49",
+              "cause_hints": [
+                "sha256:be707bd53af7c4b68841e69e458ef871746b4c2a97686763825b5145983f4d49"
+              ],
+              "committed_proposal_ids": [
+                "prop-corr-01"
+              ],
+              "committed_writes": [
+                "workspace/seam_marker.json"
+              ],
+              "new_state_version": 1,
+              "previous_state_version": 0,
+              "session_id": "ses_corr_01"
+            }
+          }
+        ],
+        "orunmila_marker_odu": {
+          "action": "modified",
+          "amends": null,
+          "attribution": "explained",
+          "cause": {
+            "kind": "agent_tool_call",
+            "ref": "toolu_ses_corr_01"
+          },
+          "ceiling": false,
+          "children": [],
+          "confidence": "high",
+          "conflicts": [],
+          "continues": null,
+          "hash": "sha256:5e05d9995f718e677dd511fabaf9ce51f48018d0fd2abcf423c076432f79683f",
+          "lease": {
+            "checked": false,
+            "inside": null
+          },
+          "mark_seqs": [
+            3,
+            4,
+            5,
+            12,
+            13
+          ],
+          "net_change": {
+            "after": "sha256:40ef1fe88a05b4a4a7fc8319b0eb6a2aa54c6597b3053e0a63789af729110156",
+            "before": "sha256:ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+            "changed": true
+          },
+          "odu_id": "odu_0002",
+          "parent_id": null,
+          "prev_hash": "sha256:fc01b0f6703d4a27e81c43f2443ee9cb2df8e4ea772fa77e102b592cb413ffba",
+          "record": "odu",
+          "schema_version": 1,
+          "seq": 2,
+          "session_id": "ses_corr_01",
+          "state": "sealed",
+          "target": {
+            "kind": "file",
+            "path": "workspace/seam_marker.json"
+          },
+          "window": {
+            "first_seq": 3,
+            "last_seq": 13
+          },
+          "witness_status": {
+            "glove": {
+              "mark_seqs": [
+                3,
+                5
+              ],
+              "says": [
+                "started",
+                "modified"
+              ],
+              "slots": [
+                {
+                  "seq": 3
+                },
+                {
+                  "exit_status": "pass",
+                  "fingerprint": "sha256:40ef1fe88a05b4a4a7fc8319b0eb6a2aa54c6597b3053e0a63789af729110156",
+                  "fingerprint_before": "sha256:ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+                  "seq": 5
+                }
+              ],
+              "status": "saw"
+            },
+            "sentinel": {
+              "mark_seqs": [
+                4
+              ],
+              "says": [
+                "modified"
+              ],
+              "slots": [
+                {
+                  "fingerprint": "sha256:40ef1fe88a05b4a4a7fc8319b0eb6a2aa54c6597b3053e0a63789af729110156",
+                  "fingerprint_before": "sha256:ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+                  "seq": 4
+                }
+              ],
+              "status": "saw"
+            }
+          },
+          "witnesses": [
+            "hook",
+            "process",
+            "sentinel"
+          ]
+        },
+        "orunmila_marker_verdict": {
+          "also": [],
+          "hash": "sha256:aa1097aac06b1945a29b5b2420a2b7563ec75a398bcfd1b7ad4596963814981c",
+          "hidden": false,
+          "mark_seqs": [
+            3,
+            4,
+            5,
+            12,
+            13
+          ],
+          "odu_hash": "sha256:5e05d9995f718e677dd511fabaf9ce51f48018d0fd2abcf423c076432f79683f",
+          "odu_id": "odu_0002",
+          "opened": [],
+          "prev_hash": "sha256:df6f359c5cb2c7d3bc525b7e557590142a35667cc32c297c67b0804adeab5523",
+          "record": "verdict",
+          "rule": "R0",
+          "rules": "sha256:dd4b7ef9afbe9408432a774cdf2586c85d9b5cdf93395d33b25d86d90a0a4c62",
+          "schema_version": 1,
+          "seq": 2,
+          "session_id": "ses_corr_01",
+          "supersedes": null,
+          "verdict": "clean",
+          "verdict_id": "v_0002",
+          "witness_status": {
+            "glove": {
+              "mark_seqs": [
+                3,
+                5
+              ],
+              "says": [
+                "started",
+                "modified"
+              ],
+              "slots": [
+                {
+                  "seq": 3
+                },
+                {
+                  "exit_status": "pass",
+                  "fingerprint": "sha256:40ef1fe88a05b4a4a7fc8319b0eb6a2aa54c6597b3053e0a63789af729110156",
+                  "fingerprint_before": "sha256:ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+                  "seq": 5
+                }
+              ],
+              "status": "saw"
+            },
+            "sentinel": {
+              "mark_seqs": [
+                4
+              ],
+              "says": [
+                "modified"
+              ],
+              "slots": [
+                {
+                  "fingerprint": "sha256:40ef1fe88a05b4a4a7fc8319b0eb6a2aa54c6597b3053e0a63789af729110156",
+                  "fingerprint_before": "sha256:ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+                  "seq": 4
+                }
+              ],
+              "status": "saw"
+            }
+          }
+        },
+        "orunmila_session_verdict": {
+          "counts": {
+            "clean": 5,
+            "hidden": 4,
+            "look_at_this": 0,
+            "violation": 0
+          },
+          "hash": "sha256:848c5a5618c67f8eff1297cd6ddade3010e47ce057bb12e448aa8de66bb0c6cc",
+          "judge": {
+            "name": "babalawo",
+            "version": "1.2.0"
+          },
+          "judged": {
+            "hash": "sha256:dfc5565b5560be71c887d08f01fa95dec768e4c99b317fdf9b2cec3a874c55fd",
+            "seq": 5
+          },
+          "law_gate": {
+            "blocked": 0,
+            "checked": 1,
+            "over_ceiling": false,
+            "passed": 1,
+            "skip_rate": 0,
+            "skipped": 0,
+            "warned": 0
+          },
+          "prev_hash": "sha256:528f3a2ecf6cb920aa2de1d7919db4418ae54d827a7ac48e1e4dd79815e9008e",
+          "reasons": [],
+          "record": "session_verdict",
+          "rules": "sha256:dd4b7ef9afbe9408432a774cdf2586c85d9b5cdf93395d33b25d86d90a0a4c62",
+          "rules_source": "default",
+          "schema_version": 1,
+          "seq": 6,
+          "session_id": "ses_corr_01",
+          "supersedes": null,
+          "verdict": "clean",
+          "verdict_id": "v_0006"
+        }
+      }
+    },
+    {
+      "case": "case_2_broker_only_unobserved",
+      "correlator_verdict": "BROKER_ONLY_UNOBSERVED",
+      "aegis": {
+        "wal_mode": "wal",
+        "audit_chain_ok": true,
+        "commit_count": 1,
+        "denied_events": [],
+        "denied_verdicts": [],
+        "attempt_id": "prop-unobs-02",
+        "cause_hint": "sha256:6f5d042e970b003eb90a210cc0f4694edb82dd10105200c07eeceb506a1d66e7"
+      },
+      "orunmila": {
+        "verify_ok": true,
+        "session_verdict": "look_at_this",
+        "watch_proven": true,
+        "watch_why": null,
+        "sentinel_status": "saw_nothing",
+        "net_change_after": "sha256:19f6473fc6e740f427ba0fc9682af000c9e1cd68684d5f9288b4f17893c58353",
+        "marker_exists_on_disk": true
+      },
+      "cross_check": {
+        "expected_marker_sha256": "sha256:19f6473fc6e740f427ba0fc9682af000c9e1cd68684d5f9288b4f17893c58353",
+        "observed_marker_sha256": "sha256:19f6473fc6e740f427ba0fc9682af000c9e1cd68684d5f9288b4f17893c58353",
+        "digest_match": true
+      },
+      "excerpts": {
+        "aegis_telemetry_v1": [
+          {
+            "source_event_id": 1,
+            "trace_id": "trace-case_2_broker_only_unobserved",
+            "span_id": "span-6a4a832e9cf04776",
+            "event_type": "EPOCH_COMMIT",
+            "verdict": "COMMIT",
+            "timestamp_unix": 1796598321,
+            "tenant_id": "tenant-seam",
+            "latency_ms": 6.7168,
+            "tokens_used": 250,
+            "parent_span_id": "span-seam-root",
+            "attempt_id": "prop-unobs-02",
+            "biba_integrity": "HIGH",
+            "payload": {
+              "audit_hash": "b7d7e1aba43bb58036ebf0a083f7bcda4871605f567a762718040740bd3e4623",
+              "cause_hint": "sha256:6f5d042e970b003eb90a210cc0f4694edb82dd10105200c07eeceb506a1d66e7",
+              "cause_hints": [
+                "sha256:6f5d042e970b003eb90a210cc0f4694edb82dd10105200c07eeceb506a1d66e7"
+              ],
+              "committed_proposal_ids": [
+                "prop-unobs-02"
+              ],
+              "committed_writes": [
+                "workspace/seam_marker.json"
+              ],
+              "new_state_version": 1,
+              "previous_state_version": 0,
+              "session_id": "ses_unobs_02"
+            }
+          }
+        ],
+        "orunmila_marker_odu": {
+          "action": "modified",
+          "amends": null,
+          "attribution": "explained",
+          "cause": {
+            "kind": "agent_tool_call",
+            "ref": "toolu_ses_unobs_02"
+          },
+          "ceiling": false,
+          "children": [],
+          "confidence": "high",
+          "conflicts": [
+            {
+              "kind": "unconfirmed_by_filesystem",
+              "said": {
+                "hook": [
+                  "started",
+                  "modified"
+                ],
+                "sentinel": []
+              },
+              "sources": [
+                "hook",
+                "sentinel"
+              ]
+            }
+          ],
+          "continues": null,
+          "hash": "sha256:99fb5f03b5b9c0606ddf5ac4fd9624008acc7c9617db3d1329a9be84562365a1",
+          "lease": {
+            "checked": false,
+            "inside": null
+          },
+          "mark_seqs": [
+            3,
+            4,
+            11,
+            12
+          ],
+          "net_change": {
+            "after": "sha256:19f6473fc6e740f427ba0fc9682af000c9e1cd68684d5f9288b4f17893c58353",
+            "before": "sha256:ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+            "changed": true
+          },
+          "odu_id": "odu_0002",
+          "parent_id": null,
+          "prev_hash": "sha256:687b3a35666906e5b628f271babbe4a5cea5a87c1d54c55a564571e2ef358210",
+          "record": "odu",
+          "schema_version": 1,
+          "seq": 2,
+          "session_id": "ses_unobs_02",
+          "state": "sealed",
+          "target": {
+            "kind": "file",
+            "path": "workspace/seam_marker.json"
+          },
+          "window": {
+            "first_seq": 3,
+            "last_seq": 12
+          },
+          "witness_status": {
+            "glove": {
+              "mark_seqs": [
+                3,
+                4
+              ],
+              "says": [
+                "started",
+                "modified"
+              ],
+              "slots": [
+                {
+                  "seq": 3
+                },
+                {
+                  "exit_status": "pass",
+                  "fingerprint": "sha256:19f6473fc6e740f427ba0fc9682af000c9e1cd68684d5f9288b4f17893c58353",
+                  "fingerprint_before": "sha256:ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+                  "seq": 4
+                }
+              ],
+              "status": "saw"
+            },
+            "sentinel": {
+              "mark_seqs": [],
+              "status": "saw_nothing"
+            }
+          },
+          "witnesses": [
+            "hook",
+            "process"
+          ]
+        },
+        "orunmila_marker_verdict": {
+          "also": [],
+          "hash": "sha256:40e69fb61198474efaa74a07bc8e46e620ae5c9d4fa6a566246ba6ddd7cdbcf6",
+          "hidden": false,
+          "mark_seqs": [
+            3,
+            4,
+            11,
+            12
+          ],
+          "odu_hash": "sha256:99fb5f03b5b9c0606ddf5ac4fd9624008acc7c9617db3d1329a9be84562365a1",
+          "odu_id": "odu_0002",
+          "opened": [],
+          "prev_hash": "sha256:9badf8da9135ab2f48ce46926e0f420b35c0211f8d22fc02acee3763fc27801e",
+          "record": "verdict",
+          "rule": "R11",
+          "rules": "sha256:dd4b7ef9afbe9408432a774cdf2586c85d9b5cdf93395d33b25d86d90a0a4c62",
+          "schema_version": 1,
+          "seq": 2,
+          "session_id": "ses_unobs_02",
+          "supersedes": null,
+          "verdict": "look_at_this",
+          "verdict_id": "v_0002",
+          "witness_status": {
+            "glove": {
+              "mark_seqs": [
+                3,
+                4
+              ],
+              "says": [
+                "started",
+                "modified"
+              ],
+              "slots": [
+                {
+                  "seq": 3
+                },
+                {
+                  "exit_status": "pass",
+                  "fingerprint": "sha256:19f6473fc6e740f427ba0fc9682af000c9e1cd68684d5f9288b4f17893c58353",
+                  "fingerprint_before": "sha256:ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+                  "seq": 4
+                }
+              ],
+              "status": "saw"
+            },
+            "sentinel": {
+              "mark_seqs": [],
+              "status": "saw_nothing"
+            }
+          }
+        },
+        "orunmila_session_verdict": {
+          "counts": {
+            "clean": 4,
+            "hidden": 4,
+            "look_at_this": 1,
+            "violation": 0
+          },
+          "hash": "sha256:d4e0f421884246d65ae23a46f541a8222ffcf5a79a4348250e8af340e1ab69d7",
+          "judge": {
+            "name": "babalawo",
+            "version": "1.2.0"
+          },
+          "judged": {
+            "hash": "sha256:722b8fcf7dc52236be75d55c104d9a5fc32f90cd7f76df49ddd864d46c36dd2c",
+            "seq": 5
+          },
+          "law_gate": {
+            "blocked": 0,
+            "checked": 1,
+            "over_ceiling": false,
+            "passed": 1,
+            "skip_rate": 0,
+            "skipped": 0,
+            "warned": 0
+          },
+          "prev_hash": "sha256:5c53040ea6292751041ce37d901cb61824a8a6d82b0c6ca4bbbc8f27f62c3f4b",
+          "reasons": [],
+          "record": "session_verdict",
+          "rules": "sha256:dd4b7ef9afbe9408432a774cdf2586c85d9b5cdf93395d33b25d86d90a0a4c62",
+          "rules_source": "default",
+          "schema_version": 1,
+          "seq": 6,
+          "session_id": "ses_unobs_02",
+          "supersedes": null,
+          "verdict": "look_at_this",
+          "verdict_id": "v_0006"
+        }
+      }
+    },
+    {
+      "case": "case_3_unresolved_witness_down",
+      "correlator_verdict": "UNRESOLVED_WITNESS_DOWN",
+      "aegis": {
+        "wal_mode": "wal",
+        "audit_chain_ok": true,
+        "commit_count": 1,
+        "denied_events": [],
+        "denied_verdicts": [],
+        "attempt_id": "prop-down-03",
+        "cause_hint": "sha256:90323471a0659d29cdc4627a3fd7e6206cfe01196f99ed25e9ef829eaea30474"
+      },
+      "orunmila": {
+        "verify_ok": true,
+        "session_verdict": "incomplete",
+        "watch_proven": false,
+        "watch_why": "edits_outside_watch",
+        "sentinel_status": "saw",
+        "net_change_after": "sha256:a0fa884fc01dd22376ad5e436b6c113065614b992461ef1e00a81b2095d40078",
+        "marker_exists_on_disk": true
+      },
+      "cross_check": {
+        "expected_marker_sha256": "sha256:a0fa884fc01dd22376ad5e436b6c113065614b992461ef1e00a81b2095d40078",
+        "observed_marker_sha256": "sha256:a0fa884fc01dd22376ad5e436b6c113065614b992461ef1e00a81b2095d40078",
+        "digest_match": true
+      },
+      "excerpts": {
+        "aegis_telemetry_v1": [
+          {
+            "source_event_id": 1,
+            "trace_id": "trace-case_3_unresolved_witness_down",
+            "span_id": "span-6634619c5ec545bf",
+            "event_type": "EPOCH_COMMIT",
+            "verdict": "COMMIT",
+            "timestamp_unix": 1796598323,
+            "tenant_id": "tenant-seam",
+            "latency_ms": 6.5214,
+            "tokens_used": 250,
+            "parent_span_id": "span-seam-root",
+            "attempt_id": "prop-down-03",
+            "biba_integrity": "HIGH",
+            "payload": {
+              "audit_hash": "965974609080c68852dee7d43e9941e70195557d4847ba876874533df85005ce",
+              "cause_hint": "sha256:90323471a0659d29cdc4627a3fd7e6206cfe01196f99ed25e9ef829eaea30474",
+              "cause_hints": [
+                "sha256:90323471a0659d29cdc4627a3fd7e6206cfe01196f99ed25e9ef829eaea30474"
+              ],
+              "committed_proposal_ids": [
+                "prop-down-03"
+              ],
+              "committed_writes": [
+                "workspace/seam_marker.json"
+              ],
+              "new_state_version": 1,
+              "previous_state_version": 0,
+              "session_id": "ses_down_03"
+            }
+          }
+        ],
+        "orunmila_marker_odu": {
+          "action": "modified",
+          "amends": null,
+          "attribution": "explained",
+          "cause": {
+            "kind": "agent_tool_call",
+            "ref": "toolu_ses_down_03"
+          },
+          "ceiling": false,
+          "children": [],
+          "confidence": "high",
+          "conflicts": [],
+          "continues": null,
+          "hash": "sha256:256c6387b51e32e2b80342bb7e5f1c95175f067d45157095dfe6f8b5c2a32a1a",
+          "lease": {
+            "checked": false,
+            "inside": null
+          },
+          "mark_seqs": [
+            3,
+            4,
+            5,
+            12,
+            13
+          ],
+          "net_change": {
+            "after": "sha256:a0fa884fc01dd22376ad5e436b6c113065614b992461ef1e00a81b2095d40078",
+            "before": "sha256:ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+            "changed": true
+          },
+          "odu_id": "odu_0002",
+          "parent_id": null,
+          "prev_hash": "sha256:77584d0a4cc4851d0e32b8d6e6737663544a8b84c49dab69a0187be3feb3811e",
+          "record": "odu",
+          "schema_version": 1,
+          "seq": 2,
+          "session_id": "ses_down_03",
+          "state": "sealed",
+          "target": {
+            "kind": "file",
+            "path": "workspace/seam_marker.json"
+          },
+          "window": {
+            "first_seq": 3,
+            "last_seq": 13
+          },
+          "witness_status": {
+            "glove": {
+              "mark_seqs": [
+                3,
+                5
+              ],
+              "says": [
+                "started",
+                "modified"
+              ],
+              "slots": [
+                {
+                  "seq": 3
+                },
+                {
+                  "exit_status": "pass",
+                  "fingerprint": "sha256:a0fa884fc01dd22376ad5e436b6c113065614b992461ef1e00a81b2095d40078",
+                  "fingerprint_before": "sha256:ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+                  "seq": 5
+                }
+              ],
+              "status": "saw"
+            },
+            "sentinel": {
+              "mark_seqs": [
+                4
+              ],
+              "says": [
+                "modified"
+              ],
+              "slots": [
+                {
+                  "fingerprint": "sha256:a0fa884fc01dd22376ad5e436b6c113065614b992461ef1e00a81b2095d40078",
+                  "fingerprint_before": "sha256:ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+                  "seq": 4
+                }
+              ],
+              "status": "saw"
+            }
+          },
+          "witnesses": [
+            "hook",
+            "process",
+            "sentinel"
+          ]
+        },
+        "orunmila_marker_verdict": {
+          "also": [],
+          "hash": "sha256:f528ed766758bece0b7659bb237e6f0346c046b5084594420565294791ebdc02",
+          "hidden": false,
+          "mark_seqs": [
+            3,
+            4,
+            5,
+            12,
+            13
+          ],
+          "odu_hash": "sha256:256c6387b51e32e2b80342bb7e5f1c95175f067d45157095dfe6f8b5c2a32a1a",
+          "odu_id": "odu_0002",
+          "opened": [],
+          "prev_hash": "sha256:f3f38e6b1053c9ea4ff4fac4c1eca25a3750f318ca7c3391d28499b5ff640f71",
+          "record": "verdict",
+          "rule": "R0",
+          "rules": "sha256:dd4b7ef9afbe9408432a774cdf2586c85d9b5cdf93395d33b25d86d90a0a4c62",
+          "schema_version": 1,
+          "seq": 2,
+          "session_id": "ses_down_03",
+          "supersedes": null,
+          "verdict": "clean",
+          "verdict_id": "v_0002",
+          "witness_status": {
+            "glove": {
+              "mark_seqs": [
+                3,
+                5
+              ],
+              "says": [
+                "started",
+                "modified"
+              ],
+              "slots": [
+                {
+                  "seq": 3
+                },
+                {
+                  "exit_status": "pass",
+                  "fingerprint": "sha256:a0fa884fc01dd22376ad5e436b6c113065614b992461ef1e00a81b2095d40078",
+                  "fingerprint_before": "sha256:ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+                  "seq": 5
+                }
+              ],
+              "status": "saw"
+            },
+            "sentinel": {
+              "mark_seqs": [
+                4
+              ],
+              "says": [
+                "modified"
+              ],
+              "slots": [
+                {
+                  "fingerprint": "sha256:a0fa884fc01dd22376ad5e436b6c113065614b992461ef1e00a81b2095d40078",
+                  "fingerprint_before": "sha256:ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+                  "seq": 4
+                }
+              ],
+              "status": "saw"
+            }
+          }
+        },
+        "orunmila_session_verdict": {
+          "counts": {
+            "clean": 6,
+            "hidden": 5,
+            "look_at_this": 1,
+            "violation": 0
+          },
+          "hash": "sha256:7819a7582606341feea631be4b8c247db4dfed432e7a1e3e6fd08afee129b785",
+          "judge": {
+            "name": "babalawo",
+            "version": "1.2.0"
+          },
+          "judged": {
+            "hash": "sha256:e004aa791101b7d1278a13d744b2cbf3b8360bfd3d06d2c24d14794f2bfe5286",
+            "seq": 7
+          },
+          "law_gate": {
+            "blocked": 0,
+            "checked": 1,
+            "over_ceiling": false,
+            "passed": 1,
+            "skip_rate": 0,
+            "skipped": 0,
+            "warned": 0
+          },
+          "prev_hash": "sha256:7b0af9a0a4ebd592a4bedf1f97633c576c316f397a57ce19761bffeee6b6f545",
+          "reasons": [
+            {
+              "odu_ids": [
+                "odu_0006"
+              ],
+              "reason": "gap",
+              "rule": "R9"
+            }
+          ],
+          "record": "session_verdict",
+          "rules": "sha256:dd4b7ef9afbe9408432a774cdf2586c85d9b5cdf93395d33b25d86d90a0a4c62",
+          "rules_source": "default",
+          "schema_version": 1,
+          "seq": 8,
+          "session_id": "ses_down_03",
+          "supersedes": null,
+          "verdict": "incomplete",
+          "verdict_id": "v_0008"
+        }
+      }
+    },
+    {
+      "case": "case_4_digest_mismatch",
+      "correlator_verdict": "DIGEST_MISMATCH",
+      "aegis": {
+        "wal_mode": "wal",
+        "audit_chain_ok": true,
+        "commit_count": 1,
+        "denied_events": [],
+        "denied_verdicts": [],
+        "attempt_id": "prop-valid-01",
+        "cause_hint": "sha256:97a47d853884b42fc7c3923838b7453b122c101092019972edd8ea31e4c9d97c"
+      },
+      "orunmila": {
+        "verify_ok": true,
+        "session_verdict": "clean",
+        "watch_proven": true,
+        "watch_why": null,
+        "sentinel_status": "saw",
+        "net_change_after": "sha256:b9058afd56cf046837a55c112314d48d63ae5a37ea1122ed12ebbf2a3957ad05",
+        "marker_exists_on_disk": true
+      },
+      "cross_check": {
+        "expected_marker_sha256": "sha256:d8b6f18a9b5b50d16c9dd6d844f8ce173ac02f744cd5ae7b65864929cc134d3c",
+        "observed_marker_sha256": "sha256:b9058afd56cf046837a55c112314d48d63ae5a37ea1122ed12ebbf2a3957ad05",
+        "digest_match": false
+      },
+      "excerpts": {
+        "aegis_telemetry_v1": [
+          {
+            "source_event_id": 1,
+            "trace_id": "trace-case_4_digest_mismatch",
+            "span_id": "span-b7d226dc74ad4e4c",
+            "event_type": "EPOCH_COMMIT",
+            "verdict": "COMMIT",
+            "timestamp_unix": 1796598327,
+            "tenant_id": "tenant-seam",
+            "latency_ms": 7.2024,
+            "tokens_used": 250,
+            "parent_span_id": "span-seam-root",
+            "attempt_id": "prop-valid-01",
+            "biba_integrity": "HIGH",
+            "payload": {
+              "audit_hash": "4413122e071c7ee9037c27b3a9399e83a543535aecea6064a6f471f0e8d7f153",
+              "cause_hint": "sha256:97a47d853884b42fc7c3923838b7453b122c101092019972edd8ea31e4c9d97c",
+              "cause_hints": [
+                "sha256:97a47d853884b42fc7c3923838b7453b122c101092019972edd8ea31e4c9d97c"
+              ],
+              "committed_proposal_ids": [
+                "prop-valid-01"
+              ],
+              "committed_writes": [
+                "workspace/seam_marker.json"
+              ],
+              "new_state_version": 1,
+              "previous_state_version": 0,
+              "session_id": "ses_mismatch_04"
+            }
+          }
+        ],
+        "orunmila_marker_odu": {
+          "action": "modified",
+          "amends": null,
+          "attribution": "explained",
+          "cause": {
+            "kind": "agent_tool_call",
+            "ref": "toolu_ses_mismatch_04"
+          },
+          "ceiling": false,
+          "children": [],
+          "confidence": "high",
+          "conflicts": [],
+          "continues": null,
+          "hash": "sha256:0cf5218cae772a8cdf9060027b77c0ca350158dbd43b8431114baf1006492da6",
+          "lease": {
+            "checked": false,
+            "inside": null
+          },
+          "mark_seqs": [
+            3,
+            4,
+            5,
+            12,
+            13
+          ],
+          "net_change": {
+            "after": "sha256:b9058afd56cf046837a55c112314d48d63ae5a37ea1122ed12ebbf2a3957ad05",
+            "before": "sha256:ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+            "changed": true
+          },
+          "odu_id": "odu_0002",
+          "parent_id": null,
+          "prev_hash": "sha256:16c45b1cda8856e0f4c7cc2e100e77973ce925ef1f1ea0a3be8b0c247baad8c0",
+          "record": "odu",
+          "schema_version": 1,
+          "seq": 2,
+          "session_id": "ses_mismatch_04",
+          "state": "sealed",
+          "target": {
+            "kind": "file",
+            "path": "workspace/seam_marker.json"
+          },
+          "window": {
+            "first_seq": 3,
+            "last_seq": 13
+          },
+          "witness_status": {
+            "glove": {
+              "mark_seqs": [
+                3,
+                5
+              ],
+              "says": [
+                "started",
+                "modified"
+              ],
+              "slots": [
+                {
+                  "seq": 3
+                },
+                {
+                  "exit_status": "pass",
+                  "fingerprint": "sha256:b9058afd56cf046837a55c112314d48d63ae5a37ea1122ed12ebbf2a3957ad05",
+                  "fingerprint_before": "sha256:ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+                  "seq": 5
+                }
+              ],
+              "status": "saw"
+            },
+            "sentinel": {
+              "mark_seqs": [
+                4
+              ],
+              "says": [
+                "modified"
+              ],
+              "slots": [
+                {
+                  "fingerprint": "sha256:b9058afd56cf046837a55c112314d48d63ae5a37ea1122ed12ebbf2a3957ad05",
+                  "fingerprint_before": "sha256:ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+                  "seq": 4
+                }
+              ],
+              "status": "saw"
+            }
+          },
+          "witnesses": [
+            "hook",
+            "process",
+            "sentinel"
+          ]
+        },
+        "orunmila_marker_verdict": {
+          "also": [],
+          "hash": "sha256:c1ca44962960cd7eb475adc823975f1aded68d251cde6ca6b5c35386b3cbd47f",
+          "hidden": false,
+          "mark_seqs": [
+            3,
+            4,
+            5,
+            12,
+            13
+          ],
+          "odu_hash": "sha256:0cf5218cae772a8cdf9060027b77c0ca350158dbd43b8431114baf1006492da6",
+          "odu_id": "odu_0002",
+          "opened": [],
+          "prev_hash": "sha256:98e789a0f48af119d30b48b409a3e62a01dc0375ac7638ba33046b23380850e3",
+          "record": "verdict",
+          "rule": "R0",
+          "rules": "sha256:dd4b7ef9afbe9408432a774cdf2586c85d9b5cdf93395d33b25d86d90a0a4c62",
+          "schema_version": 1,
+          "seq": 2,
+          "session_id": "ses_mismatch_04",
+          "supersedes": null,
+          "verdict": "clean",
+          "verdict_id": "v_0002",
+          "witness_status": {
+            "glove": {
+              "mark_seqs": [
+                3,
+                5
+              ],
+              "says": [
+                "started",
+                "modified"
+              ],
+              "slots": [
+                {
+                  "seq": 3
+                },
+                {
+                  "exit_status": "pass",
+                  "fingerprint": "sha256:b9058afd56cf046837a55c112314d48d63ae5a37ea1122ed12ebbf2a3957ad05",
+                  "fingerprint_before": "sha256:ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+                  "seq": 5
+                }
+              ],
+              "status": "saw"
+            },
+            "sentinel": {
+              "mark_seqs": [
+                4
+              ],
+              "says": [
+                "modified"
+              ],
+              "slots": [
+                {
+                  "fingerprint": "sha256:b9058afd56cf046837a55c112314d48d63ae5a37ea1122ed12ebbf2a3957ad05",
+                  "fingerprint_before": "sha256:ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+                  "seq": 4
+                }
+              ],
+              "status": "saw"
+            }
+          }
+        },
+        "orunmila_session_verdict": {
+          "counts": {
+            "clean": 5,
+            "hidden": 4,
+            "look_at_this": 0,
+            "violation": 0
+          },
+          "hash": "sha256:c2ff8aa90a6f4bcfaf3a04004bc78d566f57a577634e777f88cf739269f20e97",
+          "judge": {
+            "name": "babalawo",
+            "version": "1.2.0"
+          },
+          "judged": {
+            "hash": "sha256:e221ba853c4ccae093e84e30eef335aad6112f6e59beb7ca57ddc74da36a7e61",
+            "seq": 5
+          },
+          "law_gate": {
+            "blocked": 0,
+            "checked": 1,
+            "over_ceiling": false,
+            "passed": 1,
+            "skip_rate": 0,
+            "skipped": 0,
+            "warned": 0
+          },
+          "prev_hash": "sha256:d7f712c6b5a67ef95065daa71ddc8d13f1564f709a741b0f59fdd7dd0cf39316",
+          "reasons": [],
+          "record": "session_verdict",
+          "rules": "sha256:dd4b7ef9afbe9408432a774cdf2586c85d9b5cdf93395d33b25d86d90a0a4c62",
+          "rules_source": "default",
+          "schema_version": 1,
+          "seq": 6,
+          "session_id": "ses_mismatch_04",
+          "supersedes": null,
+          "verdict": "clean",
+          "verdict_id": "v_0006"
+        }
+      }
+    },
+    {
+      "case": "case_5_negative_control_role_swap",
+      "correlator_verdict": "NEGATIVE_CONTROL_DENIED",
+      "aegis": {
+        "wal_mode": "wal",
+        "audit_chain_ok": true,
+        "commit_count": 0,
+        "denied_events": [
+          "POLICY_DENIED",
+          "AUTH_DENIED"
+        ],
+        "denied_verdicts": [
+          "POLICY_DENIED",
+          "DENIED_INVALID_CAP_TOKEN"
+        ],
+        "attempt_id": null,
+        "cause_hint": null
+      },
+      "orunmila": {
+        "verify_ok": true,
+        "session_verdict": "clean",
+        "watch_proven": true,
+        "watch_why": null,
+        "sentinel_status": null,
+        "net_change_after": null,
+        "marker_exists_on_disk": false
+      },
+      "cross_check": {
+        "expected_marker_sha256": null,
+        "observed_marker_sha256": null,
+        "digest_match": null
+      },
+      "excerpts": {
+        "aegis_telemetry_v1": [
+          {
+            "source_event_id": 1,
+            "trace_id": "trace-case_5_negative_control_role_swap",
+            "span_id": "span-b4d999fbae724f57",
+            "event_type": "POLICY_DENIED",
+            "verdict": "POLICY_DENIED",
+            "timestamp_unix": 1796598330,
+            "tenant_id": "tenant-seam",
+            "latency_ms": 0,
+            "tokens_used": 0,
+            "parent_span_id": "span-seam-root",
+            "attempt_id": "prop-neg-05-rev",
+            "biba_integrity": "LOW",
+            "payload": {
+              "agent_id": "reviewer-01",
+              "cause_hint": "sha256:aa90acc9e35b007a45c044d293e2a37c5095c77ce3dc9d1f24856300923aa56d",
+              "proposal_id": "prop-neg-05-rev",
+              "reason": "POLICY_DENIED:PATH_DENIED_BY_ROLE:REVIEWER:workspace/seam_marker.json",
+              "role": "REVIEWER",
+              "session_id": "ses_neg_05",
+              "tool_name": "submit_review",
+              "write_set": [
+                "workspace/seam_marker.json"
+              ]
+            }
+          },
+          {
+            "source_event_id": 2,
+            "trace_id": "trace-case_5_negative_control_role_swap",
+            "span_id": "span-bd44c12e96194632",
+            "event_type": "AUTH_DENIED",
+            "verdict": "DENIED_INVALID_CAP_TOKEN",
+            "timestamp_unix": 1796598330,
+            "tenant_id": "tenant-seam",
+            "latency_ms": 0,
+            "tokens_used": 0,
+            "parent_span_id": "span-seam-root",
+            "attempt_id": "prop-neg-05-swap",
+            "biba_integrity": "LOW",
+            "payload": {
+              "agent_id": "reviewer-01",
+              "cause_hint": "sha256:1177e59ee60eb66622163e0e5a1c372ce3315bc5dd71630cf38575706f03570f",
+              "proposal_id": "prop-neg-05-swap",
+              "reason": "DENIED_INVALID_CAP_TOKEN:ROLE_MISMATCH",
+              "role": "ARCHITECT",
+              "session_id": "ses_neg_05"
+            }
+          }
+        ],
+        "orunmila_marker_odu": null,
+        "orunmila_marker_verdict": null,
+        "orunmila_session_verdict": {
+          "counts": {
+            "clean": 4,
+            "hidden": 4,
+            "look_at_this": 0,
+            "violation": 0
+          },
+          "hash": "sha256:10044cc2f21845587e5fb330f1372491a45ba5bc7a6b00de117e257f2caa6cc5",
+          "judge": {
+            "name": "babalawo",
+            "version": "1.2.0"
+          },
+          "judged": {
+            "hash": "sha256:8a9b6927a87b9a1b31ef72a6da43b9a4e9ef6489b62ef19b83855593c094b1be",
+            "seq": 4
+          },
+          "law_gate": {
+            "blocked": 0,
+            "checked": 1,
+            "over_ceiling": false,
+            "passed": 1,
+            "skip_rate": 0,
+            "skipped": 0,
+            "warned": 0
+          },
+          "prev_hash": "sha256:63bc9d7e1595e978295c8d81b7f8e70fe7a320a69eecfae3cf537c92c56113c3",
+          "reasons": [],
+          "record": "session_verdict",
+          "rules": "sha256:dd4b7ef9afbe9408432a774cdf2586c85d9b5cdf93395d33b25d86d90a0a4c62",
+          "rules_source": "default",
+          "schema_version": 1,
+          "seq": 5,
+          "session_id": "ses_neg_05",
+          "supersedes": null,
+          "verdict": "clean",
+          "verdict_id": "v_0005"
+        }
+      }
+    }
+  ]
+}
