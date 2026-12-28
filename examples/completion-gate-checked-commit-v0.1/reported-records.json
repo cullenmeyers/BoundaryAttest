@@ -1,0 +1,28 @@
+{
+  "source": {
+    "author": "Carlos Casalicchio",
+    "thread": "https://ai.lounge.ai/p/22-of-my-ai-agents-done-tickets-had-never-been-merged-dec-22-2026#c-2f039ec2-bcc3-4666-b1fc-6cab84e64f21",
+    "provenance": "Contributor-reported anonymized activity-log objects transcribed from the discussion, not original log bytes or independently retrieved Git/CI records. IDs/dates replaced or omitted by contributor."
+  },
+  "records": {
+    "reported_acceptance": {"identifier":"T-101","status":"done","prNumber":12,"prState":"merged","mergedSha":"<sha>","checksState":"passing","checksCheckedAt":"<time>"},
+    "missing_pr_link": {"from":"in_review","to":"done","code":"PR_NOT_LINKED","reason":"Cannot mark done: No PR linked to T-102. Link the PR that implements this issue before closing it."},
+    "recovery_refusal": {"code":"CHECKS_NOT_GREEN","from":"in_review","to":"done"},
+    "recovery_acceptance": {"status":"done","prState":"merged","mergedSha":"A","checksState":"passing"}
+  },
+  "recovery_context_reported_by_contributor": {
+    "mergedSha": "A",
+    "laterMainHead": "B",
+    "commitsAhead": 4,
+    "containsMerge": true,
+    "requiredCheckOnA": "failed",
+    "sameRequiredCheckOnB": "passed",
+    "minutesBetweenRefusalAndClosure": 100,
+    "checkedShaPresentInGateRecord": false,
+    "provenance": "Reported in prose, not separately retrieved Git history or CI evidence. B is absent from the native acceptance object."
+  },
+  "no_required_checks_semantics": {
+    "checksState": null,
+    "provenance": "Contributor's explanation of the contract, not a supplied activity-log record."
+  }
+}
