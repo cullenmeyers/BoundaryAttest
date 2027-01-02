@@ -1,0 +1,170 @@
+{
+  "kind": "collaborator-reported-native-audit-excerpts-and-hosted-log-correlation",
+  "source": "Yassine Mohamed Ali, AI Lounge reply supplied by Cullen Meyers; excerpts transcribed into JSON from the message, not original byte-level exports or signed reports.",
+  "queryWindow": {
+    "since": "2026-12-24T01:45:07.537Z",
+    "until": "2026-12-24T02:44:07.537Z",
+    "query": "FIXTURE"
+  },
+  "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAnp8lfGaMnNlbWR/jQygrmC20LBzEwInk6b13Lzrokiw=\n-----END PUBLIC KEY-----\n",
+  "variants": [
+    {
+      "mode": "baseline",
+      "origin": "https://boundaryattest-forwarding-fixture-20261223-j3f1rc6sk.vercel.app",
+      "captureWindow": {
+        "queued": "2026-12-24T02:10:26Z",
+        "finished": "2026-12-24T02:11:00Z",
+        "scanned": "2026-12-24T02:11:00.547Z"
+      },
+      "auditEndpointExcerpt": {
+        "url": "boundaryattest-forwarding-fixture-20261223-j3f1rc6sk.vercel.app/",
+        "status": 200,
+        "collection": {
+          "mode": "browser",
+          "confidence": "browser_rendered",
+          "durationMs": 6610
+        },
+        "cookies": [],
+        "trackers": [],
+        "gating": {
+          "gated": false,
+          "basis": "no_consent_mechanism",
+          "cmpDetected": false,
+          "consentModeDefaultDenied": false,
+          "nonEssentialRequestsBeforeConsent": []
+        },
+        "complianceVerdict": "established",
+        "engineVersion": "2026-12-23.3"
+      },
+      "containerRecords": [
+        {
+          "loggedAt": "2026-12-24T02:10:56.695Z",
+          "deploymentId": "dpl_HNwbMAAe8T6yzSKwKBv7mVoSc2P8",
+          "receipt": {
+            "claim": {
+              "receipt_version": "0.2",
+              "receipt_role": "server_attested",
+              "event_id": "18b638df-15db-4ad6-bf05-3a2858743f24",
+              "timestamp": "2026-12-24T02:10:56.691Z",
+              "action_type": "synthetic.container_forwarding",
+              "status": "recorded",
+              "fixture": {
+                "origin": "https://boundaryattest-forwarding-fixture-20261223-j3f1rc6sk.vercel.app",
+                "requestUrl": "https://boundaryattest-forwarding-fixture-20261223-j3f1rc6sk.vercel.app/container.js",
+                "method": "GET",
+                "destination": "https://boundaryattest-forwarding-fixture-20261223-ch2b1i7g5.vercel.app/api/receive",
+                "outboundBodySha256": "acc220c6c04a7944060363ecfcc3988f5b73d04abe087a6e6e1385c723157959",
+                "outboundBytes": 16,
+                "begin": "2026-12-24T02:10:56.184Z",
+                "outcome": "destination_acknowledged",
+                "destinationObservation": {
+                  "deliveryId": "18b638df-15db-4ad6-bf05-3a2858743f24",
+                  "bodySha256": "acc220c6c04a7944060363ecfcc3988f5b73d04abe087a6e6e1385c723157959",
+                  "byteLength": 16,
+                  "receivedAt": "2026-12-24T02:10:56.673Z"
+                }
+              }
+            },
+            "signature": "76mmL+invTaOphug6oz89Zmsejw5+vCVR4szOwAwPH36vXpl/GE9+r4gUulgxcN9SCjOpc20Cf3xXJj36ArYAA==",
+            "public_key_id": "sha256:fe346e8b6773bf0726924f9ff2cf0fcf7d7babab93b9ad271c79ae84b065a065"
+          }
+        }
+      ],
+      "destinationRecords": [
+        {
+          "loggedAt": "2026-12-24T02:10:56.676Z",
+          "deploymentId": "dpl_4B4Zvf5tcKCnY3Ck1fBX6DtsdmUa",
+          "observation": {
+            "deliveryId": "18b638df-15db-4ad6-bf05-3a2858743f24",
+            "bodySha256": "acc220c6c04a7944060363ecfcc3988f5b73d04abe087a6e6e1385c723157959",
+            "byteLength": 16,
+            "receivedAt": "2026-12-24T02:10:56.673Z"
+          }
+        }
+      ]
+    },
+    {
+      "mode": "changed",
+      "origin": "https://boundaryattest-forwarding-fixture-20261223-mivwr4ba1.vercel.app",
+      "captureWindow": {
+        "queued": "2026-12-24T02:12:35Z",
+        "finished": "2026-12-24T02:13:12Z",
+        "scanned": "2026-12-24T02:13:12.328Z"
+      },
+      "auditEndpointExcerpt": {
+        "url": "boundaryattest-forwarding-fixture-20261223-mivwr4ba1.vercel.app/",
+        "status": 200,
+        "collection": {
+          "mode": "browser",
+          "confidence": "browser_rendered",
+          "durationMs": 6650
+        },
+        "cookies": [],
+        "trackers": [],
+        "gating": {
+          "gated": false,
+          "basis": "no_consent_mechanism",
+          "cmpDetected": false,
+          "consentModeDefaultDenied": false,
+          "nonEssentialRequestsBeforeConsent": []
+        },
+        "complianceVerdict": "established",
+        "engineVersion": "2026-12-23.3"
+      },
+      "containerRecords": [
+        {
+          "loggedAt": "2026-12-24T02:13:08.454Z",
+          "deploymentId": "dpl_HrGou69yUwpHN42p8CewTtxbWfGT",
+          "receipt": {
+            "claim": {
+              "receipt_version": "0.2",
+              "receipt_role": "server_attested",
+              "event_id": "d2f08983-ddd3-46ea-9e65-6ccc48ef799d",
+              "timestamp": "2026-12-24T02:13:08.450Z",
+              "action_type": "synthetic.container_forwarding",
+              "status": "recorded",
+              "fixture": {
+                "origin": "https://boundaryattest-forwarding-fixture-20261223-mivwr4ba1.vercel.app",
+                "requestUrl": "https://boundaryattest-forwarding-fixture-20261223-mivwr4ba1.vercel.app/container.js",
+                "method": "GET",
+                "destination": "https://boundaryattest-forwarding-fixture-20261223-ch2b1i7g5.vercel.app/api/receive",
+                "outboundBodySha256": "1ac532a50d872c5db29b39c7b4f145c5090d3e7ea7d254168743fba8920986e5",
+                "outboundBytes": 15,
+                "begin": "2026-12-24T02:13:08.353Z",
+                "outcome": "destination_acknowledged",
+                "destinationObservation": {
+                  "deliveryId": "d2f08983-ddd3-46ea-9e65-6ccc48ef799d",
+                  "bodySha256": "1ac532a50d872c5db29b39c7b4f145c5090d3e7ea7d254168743fba8920986e5",
+                  "byteLength": 15,
+                  "receivedAt": "2026-12-24T02:13:08.441Z"
+                }
+              }
+            },
+            "signature": "DgAvyq8PkHRSYeIrJfYD1gIN3Bh2kzyuvu5OrTNT8YZNj8JqIfhgf8zLcPbuc4Amz3fDs+8ifJBbrPuILI4CBA==",
+            "public_key_id": "sha256:fe346e8b6773bf0726924f9ff2cf0fcf7d7babab93b9ad271c79ae84b065a065"
+          }
+        }
+      ],
+      "destinationRecords": [
+        {
+          "loggedAt": "2026-12-24T02:13:08.442Z",
+          "deploymentId": "dpl_4B4Zvf5tcKCnY3Ck1fBX6DtsdmUa",
+          "observation": {
+            "deliveryId": "d2f08983-ddd3-46ea-9e65-6ccc48ef799d",
+            "bodySha256": "1ac532a50d872c5db29b39c7b4f145c5090d3e7ea7d254168743fba8920986e5",
+            "byteLength": 15,
+            "receivedAt": "2026-12-24T02:13:08.441Z"
+          }
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "containerSignatures": "2/2 valid under pinned preflight public key",
+    "destinationBinding": "2/2 exact delivery ID, digest, length and acknowledged observation; fixed payload digests and lengths match",
+    "firstHop": "not_established for both; no positive request in excerpt and full capture eligibility missing",
+    "joinedDisposition": "not_established for both",
+    "attributionLimit": "Single matching container and destination record within each reported capture window; temporal correlation is not an independently signed browser request ID.",
+    "nativeComplianceVerdict": "Preserved as supplied; not interpreted or upgraded by BoundaryAttest."
+  }
+}
