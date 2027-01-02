@@ -1,0 +1,32 @@
+name: GUAC UOR address conformance
+
+on:
+  pull_request:
+    paths:
+      - "examples/guac-uor-address-conformance-v0.1/**"
+      - ".github/workflows/guac-uor-address-conformance.yml"
+  push:
+    branches:
+      - guac-uor-address-conformance-v0.1
+    paths:
+      - "examples/guac-uor-address-conformance-v0.1/**"
+      - ".github/workflows/guac-uor-address-conformance.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  conformance:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Show Rust toolchain
+        run: |
+          rustc --version
+          cargo --version
+
+      - name: Run isolated conformance fixture
+        run: node examples/guac-uor-address-conformance-v0.1/verify.mjs

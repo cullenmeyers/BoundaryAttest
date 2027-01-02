@@ -1,0 +1,119 @@
+{
+  "fixture": "guac-uor-address-conformance-v0.1",
+  "status": "non-normative-experimental",
+  "source": {
+    "guac_issue": "https://github.com/guacsec/guac/issues/3343#issuecomment-7821789237",
+    "uor_addr_version": "0.4.0",
+    "uor_addr_tag_commit": "69f6b3afa6a103b55d1ff1a46e7ed790d5fd4572",
+    "hash_axis": "sha256"
+  },
+  "vectors": [
+    {
+      "id": "1a",
+      "input": "inputs/1a.json",
+      "realization": {
+        "id": "uor-json-jcs-nfc",
+        "version": "0.4.0"
+      },
+      "expected_raw_sha256": "sha256:74ac07676297fe38b705dcb0073d3a2bd4699ada6f0898907ef980083fbc7fe9",
+      "expected_address": "sha256:74ac07676297fe38b705dcb0073d3a2bd4699ada6f0898907ef980083fbc7fe9",
+      "equivalence_class": "json-value-evidence-sbom1-pass"
+    },
+    {
+      "id": "1b",
+      "input": "inputs/1b.json",
+      "realization": {
+        "id": "uor-json-jcs-nfc",
+        "version": "0.4.0"
+      },
+      "expected_raw_sha256": "sha256:89e4043468eb5192bc060f360b4e59691660c53c159b34f6f96d3a7e19f2fbdc",
+      "expected_address": "sha256:74ac07676297fe38b705dcb0073d3a2bd4699ada6f0898907ef980083fbc7fe9",
+      "equivalence_class": "json-value-evidence-sbom1-pass"
+    },
+    {
+      "id": "2a",
+      "input": "inputs/2a.json",
+      "realization": {
+        "id": "uor-json-jcs-nfc",
+        "version": "0.4.0"
+      },
+      "expected_raw_sha256": "sha256:6aea6dfe6561984cdc5c54ead84d47d2cf29e48253ae282aef237404adad4661",
+      "expected_address": "sha256:6aea6dfe6561984cdc5c54ead84d47d2cf29e48253ae282aef237404adad4661",
+      "equivalence_class": "uor-json-number-integer-1"
+    },
+    {
+      "id": "2b",
+      "input": "inputs/2b.json",
+      "realization": {
+        "id": "uor-json-jcs-nfc",
+        "version": "0.4.0"
+      },
+      "expected_raw_sha256": "sha256:dfa53b44c37f852a9d4257f9d2baa8e7e60e096f44b420a5bada9e8adb07a397",
+      "expected_address": "sha256:dfa53b44c37f852a9d4257f9d2baa8e7e60e096f44b420a5bada9e8adb07a397",
+      "equivalence_class": "uor-json-number-decimal-1.0"
+    },
+    {
+      "id": "3",
+      "input": "inputs/3.json",
+      "realization": {
+        "id": "uor-json-jcs-nfc",
+        "version": "0.4.0"
+      },
+      "expected_raw_sha256": "sha256:1c53ee0df7b12fd4d65b976120c7fa6b847dc41dffd7f0331c3237a1ceab1756",
+      "expected_reject": "invalid-input",
+      "equivalence_class": "rejected-duplicate-member"
+    },
+    {
+      "id": "4a",
+      "input": "inputs/4a.json",
+      "realization": {
+        "id": "uor-json-jcs-nfc",
+        "version": "0.4.0"
+      },
+      "expected_raw_sha256": "sha256:645fa443126a8954fc6d871912b8fc67bc2ee8feae417efe55546251962ca74d",
+      "expected_address": "sha256:645fa443126a8954fc6d871912b8fc67bc2ee8feae417efe55546251962ca74d",
+      "equivalence_class": "json-value-cafe-nfc"
+    },
+    {
+      "id": "4b",
+      "input": "inputs/4b.json",
+      "realization": {
+        "id": "uor-json-jcs-nfc",
+        "version": "0.4.0"
+      },
+      "expected_raw_sha256": "sha256:9db11f5f5dc2b3898bb358a2e545b3c96e9052c61e2b4f4de41acded22ef5128",
+      "expected_address": "sha256:645fa443126a8954fc6d871912b8fc67bc2ee8feae417efe55546251962ca74d",
+      "equivalence_class": "json-value-cafe-nfc"
+    },
+    {
+      "id": "4c",
+      "input": "inputs/4c.json",
+      "realization": {
+        "id": "uor-json-jcs-nfc",
+        "version": "0.4.0"
+      },
+      "expected_raw_sha256": "sha256:4b7186ff40a64bfae3cb4bd75ac13b0de5ee693190f20812aaff208a77560ca7",
+      "expected_address": "sha256:645fa443126a8954fc6d871912b8fc67bc2ee8feae417efe55546251962ca74d",
+      "equivalence_class": "json-value-cafe-nfc"
+    },
+    {
+      "id": "5-raw-same-label-different-realization",
+      "input": "inputs/1a.json",
+      "realization": {
+        "id": "raw-bytes",
+        "version": "1"
+      },
+      "expected_raw_sha256": "sha256:74ac07676297fe38b705dcb0073d3a2bd4699ada6f0898907ef980083fbc7fe9",
+      "expected_address": "sha256:74ac07676297fe38b705dcb0073d3a2bd4699ada6f0898907ef980083fbc7fe9",
+      "equivalence_class": "raw-bytes-exact-1a"
+    }
+  ],
+  "envelope_invariance": {
+    "record_vector": "1a",
+    "envelopes": [
+      "envelopes/a.json",
+      "envelopes/b.json"
+    ],
+    "expected_address": "sha256:74ac07676297fe38b705dcb0073d3a2bd4699ada6f0898907ef980083fbc7fe9"
+  }
+}
