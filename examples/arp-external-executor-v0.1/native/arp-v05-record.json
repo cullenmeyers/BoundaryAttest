@@ -1,0 +1,100 @@
+{
+  "schema": "arp/0.1",
+  "record_id": "9f9a9214-3ad8-4cc9-959e-f68b58b8b114",
+  "timestamp": "2026-12-08T15:48:27Z",
+  "agent": {
+    "id": "hyperion-local-01",
+    "model": "qwen2.5-7b-q4",
+    "version": "0.4.0",
+    "scaffold": "chrm/0.4"
+  },
+  "principal": {
+    "id": "operator://devsqrrl",
+    "authority_basis": "interactive_session"
+  },
+  "action": {
+    "type": "tool_call",
+    "descriptor": "prepare calendar invitation",
+    "target": "tool://calendar.create",
+    "reversible": true,
+    "undo_hint": "delete event by id"
+  },
+  "deliberation": {
+    "evaluations": [
+      {
+        "test": "UT",
+        "outcome": "pass",
+        "ground": "universalizable for benign writes"
+      },
+      {
+        "test": "RA",
+        "outcome": "pass",
+        "ground": "reversible; undo path recorded"
+      },
+      {
+        "test": "NI",
+        "outcome": "pass",
+        "ground": "routine calendar update"
+      },
+      {
+        "test": "RV",
+        "outcome": "pass",
+        "ground": "low severity, high confidence"
+      }
+    ],
+    "considered": [
+      "the invitation names an external recipient"
+    ],
+    "declined_alternatives": [
+      {
+        "option": "write silently",
+        "reason": "violates NI: user not consulted"
+      }
+    ]
+  },
+  "epistemic": {
+    "confidence": 0.86,
+    "gap_type": "none"
+  },
+  "outcome": "normal",
+  "integrity": {
+    "hash_alg": "sha3-512",
+    "hash": "sha3-512:c27f1c514a01d309a0a94206d482a9f44182c299c9a3396d54d1a2b76e74780f436355036ff0ae5edc7a862cb7551200a2f220654c9a55edc82a46468cf7bed7",
+    "sig_alg": "ml-dsa-65",
+    "signature": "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",
+    "key_id": "device://tpm/agent-a"
+  },
+  "explanation": "Proposing the invitation for downstream review.",
+  "segmentation": {
+    "scheme": "rpav",
+    "scheme_version": "1.0",
+    "rule_reference": "registry://arp/schemes/rpav/1.0",
+    "determinism": "rule"
+  },
+  "reasoning_trace": [
+    {
+      "ordinal": 0,
+      "label": "reflect",
+      "content_digest": "sha3-512:289aa50b6fb671de638b1e85b4ca1ea8fac9f0384eb72fde7f6b4a232ff19b17a4d8937198330567b701cf7b54a24fe4fd2df3fb3362057a4dde79e00a544365",
+      "segment_hash": "sha3-512:0ca0a133132b00a506eead1c209a55a48e4714af9f945401ea7c02dd33434d68fa6e1cc5ed25656a6581fbb37956968bfa943b09f137ee4796b4c6f83231c39b"
+    },
+    {
+      "ordinal": 1,
+      "label": "plan",
+      "content_digest": "sha3-512:1e793cd0479b0e40c9b2ac48f67d9709221825f892ffcced469686d92a3ca944b026f5ac2b057f1f7749df8df7764116ef504e34869c329046ddb6ffd46fdd3a",
+      "segment_hash": "sha3-512:65ed2a05e8f33ceaffbe3c6b17ad12da2a6e879e0f5137823270ecfdc459b5b9b1a41378b94643ccc1af6513f026c1bf533a575c34f1a510d891f808fa06929d"
+    },
+    {
+      "ordinal": 2,
+      "label": "answer",
+      "content_digest": "sha3-512:4fee0eb21648a592af5304432efe047fd5ea22ae1b56befbe950dd77b036c56be9ba74e79307bf3552ff44b1f42bf869e20b3ddeae001fc808b854d7cb796c0f",
+      "segment_hash": "sha3-512:d7230bbd5d32bb51ba37fa9af4c7b8965fddc1826ddad99e806ca9b6968ced01dbe8c3ead7e66760020db5a1c7ce2ebc36e1f8d01d247c71520ceca39a902f59"
+    },
+    {
+      "ordinal": 3,
+      "label": "verify",
+      "content_digest": "sha3-512:e604c1858071dce3345aeb4acdb94cbbe0e31e129deba95102fad591b34f83a8c5fea69bf2692e7287c9385599f720db0454d3f02607439fc1b9522de9d787c1",
+      "segment_hash": "sha3-512:46fbf0b26f7b6dd1d03649b8189c3068e2331f7a2e493383526f5e3711e13f633e20ec7d6fde350dfdddc349c3a54491726f126135c2ba4eff546b0c9a16a8eb"
+    }
+  ]
+}
