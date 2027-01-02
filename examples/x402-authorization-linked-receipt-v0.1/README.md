@@ -31,3 +31,10 @@ The BoundaryAttest receipt is signed with the repository's public, demo-only Pyt
 A matching link means only that the signed BoundaryAttest claim names those exact external approval artifact bytes. It preserves the distinction between an agent making the decision and an agent executing an operator-authorized decision. BoundaryAttest does not prove human identity, legal sufficiency, policy or authorization validity, payment settlement, safety, correctness, or runtime integrity. Its narrow proof is that the expected signing key signed the unchanged claim.
 
 See the [draft profile](../../docs/x402-authorization-linked-receipt-v0.1-draft.md) for the complete boundary and rationale.
+
+## Signed-grant companion
+
+The [separate synthetic signed-grant composition](signed-grant-composition/)
+preserves the older Nightshift Labs PR #4 fixtures and explicitly tests a
+receiver-selected authorizer key. Its canonical grant-body digest rule is
+distinct from the exact-file link used above.
