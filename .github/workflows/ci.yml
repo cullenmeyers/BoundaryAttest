@@ -44,6 +44,9 @@ jobs:
       - name: Install pinned Python interop v0.2 dependencies
         run: python3 -m pip install -r examples/python-interop-v0.2/requirements.txt
 
+      - name: Validate signed external grant composition
+        run: python3 examples/x402-authorization-linked-receipt-v0.1/signed-grant-composition/test_verify_authorization_link.py -v
+
       - name: Validate Python interop v0.2 vectors
         run: npm run example:python-interop-v0.2
 
